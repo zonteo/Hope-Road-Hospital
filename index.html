@@ -1498,7 +1498,7 @@ h2.title,.visio-band h2{
       </div>
 
       <div class="admin-hint info">
-        💾 <strong>Stockage partagé :</strong> les modifications sont enregistrées via le serveur Netlify dans le service JSONBin.io. L’état actuel de la synchronisation s’affiche en haut de cette page.
+        💾 <strong>Stockage partagé :</strong> les modifications sont enregistrées via le serveur Netlify sur le stockage Netlify. L’état actuel de la synchronisation s’affiche en haut de cette page.
       </div>
 
       <div class="admin-tabs" id="adminTabs">
@@ -1760,7 +1760,7 @@ h2.title,.visio-band h2{
         <div class="admin-card">
           <div class="admin-card-head"><h3>État de la synchronisation</h3></div>
           <div class="sync-status" id="syncStatus2"><span class="dot"></span><span>—</span></div>
-          <p style="font-size:.82rem;color:var(--muted);margin-top:10px">La clé d’accès à JSONBin.io est gardée côté serveur (variables d’environnement Netlify) et n’apparaît pas dans la page. Si le message indique « indisponible », vérifiez la fonction Netlify « jsonbin » et les variables JSONBIN_BIN_ID et JSONBIN_MASTER_KEY.</p>
+          <p style="font-size:.82rem;color:var(--muted);margin-top:10px">Le stockage est géré par Netlify Blobs : aucune clé n’apparaît dans la page. Si le message indique « indisponible », vérifiez que la fonction Netlify « sync » est bien déployée.</p>
         </div>
       </div>
 
@@ -1854,12 +1854,11 @@ const ADMIN_HASH = '80b11d65a66dbf916415005e3371c6ddbb9349f7e3a55c97239c2b60c8f9
 async function sha256(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
 
 /* ═══════════════════════════════════════════════════════════
-   CONFIGURATION CLOUD (JSONBin.io)
+   CONFIGURATION CLOUD (Netlify Blobs)
    ═══════════════════════════════════════════════════════════ */
-/* La clé JSONBin n'est PAS dans cette page : elle est gardée sur Netlify (fonction « jsonbin »,
-   variables d'environnement JSONBIN_BIN_ID et JSONBIN_MASTER_KEY). */
+/* Les données sont stockées sur Netlify (Netlify Blobs) via la fonction « sync » : aucune clé dans cette page. */
 const CLOUD_CONFIG = {
-  BASE_URL: '/.netlify/functions/jsonbin'
+  BASE_URL: '/.netlify/functions/sync'
 };
 
 const CLOUD_ENABLED = true;
@@ -3074,7 +3073,7 @@ async function cloudSync(){
   console.log('☁️ Données synchronisées depuis le cloud.');
 }
 /* Limite les appels au service cloud : pas plus d'une lecture toutes les 15 s,
-   et aucune lecture pendant que la page est masquée (économise le quota JSONBin). */
+   et aucune lecture pendant que la page est masquée (limite les appels au stockage). */
 let lastCloudRead = 0;
 function cloudSyncThrottled(){
   if (document.hidden || Date.now() - lastCloudRead < 15000) return;

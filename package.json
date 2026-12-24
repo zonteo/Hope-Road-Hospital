@@ -1,0 +1,10 @@
+{
+  "name": "hope-road-hospital",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site Hope Road Hospital — clinique de gynécologie et soins divers",
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^8.0.0"
+  }
+}

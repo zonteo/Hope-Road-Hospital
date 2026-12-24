@@ -1,0 +1,12 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Les réponses de synchronisation ne doivent jamais être mises en cache
+[[headers]]
+  for = "/api/sync/*"
+  [headers.values]
+    Cache-Control = "no-store"

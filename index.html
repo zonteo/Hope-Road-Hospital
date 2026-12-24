@@ -1844,20 +1844,21 @@ const CLOUD_URL = '';   // ex. https://abcdefgh.supabase.co
 const CLOUD_KEY = '';   // clé « anon public » (Project Settings → API)
 /* ═════════════════════════════════════════════════════════════════════════════════════════════ */
 const OTP_ENABLED = false;   // passez à true APRÈS avoir déployé les fonctions Supabase (dossier supabase/functions)
-const JITSI_DOMAIN = 'meet.jit.si';   // serveur Jitsi utilisé pour les salles (voir l'aide si la vidéo ne démarre pas)
+const JAAS_APP_ID = 'vpaas-magic-cookie-fef1481c765e4668b97ec3e20b0099ff'; // identifiant JaaS (8x8) — ce n'est pas la clé privée
+const JITSI_DOMAIN = '8x8.vc';   // serveur JaaS utilisé pour les salles (voir l'aide si la vidéo ne démarre pas)
 const ADMIN_HASH = '80b11d65a66dbf916415005e3371c6ddbb9349f7e3a55c97239c2b60c8f95c1e'; /* SHA-256 — le mot de passe n'apparaît plus en clair */
 async function sha256(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
 
 /* ═══════════════════════════════════════════════════════════
    CONFIGURATION CLOUD (JSONBin.io)
    ═══════════════════════════════════════════════════════════ */
+/* La clé JSONBin n'est PAS dans cette page : elle est gardée sur Netlify (fonction « jsonbin »,
+   variables d'environnement JSONBIN_BIN_ID et JSONBIN_MASTER_KEY). */
 const CLOUD_CONFIG = {
-  BIN_ID: 'VOTRE_BIN_ID_ICI',
-  API_KEY: 'VOTRE_API_KEY_ICI',
-  BASE_URL: 'https://api.jsonbin.io/v3/b'
+  BASE_URL: '/.netlify/functions/jsonbin'
 };
 
-const CLOUD_ENABLED = !CLOUD_CONFIG.BIN_ID.startsWith('VOTRE_') && !CLOUD_CONFIG.API_KEY.startsWith('VOTRE_');
+const CLOUD_ENABLED = true;
 
 /* ═══════════════ DONNÉES PAR DÉFAUT ═══════════════ */
 const DEFAULT_DATA = {
@@ -2022,9 +2023,7 @@ let DATA = loadLocalData();
 async function cloudLoad(){
   if (!CLOUD_ENABLED) return null;
   try {
-    const res = await fetch(`${CLOUD_CONFIG.BASE_URL}/${CLOUD_CONFIG.BIN_ID}/latest`, {
-      headers: { 'X-Master-Key': CLOUD_CONFIG.API_KEY }
-    });
+    const res = await fetch(`${CLOUD_CONFIG.BASE_URL}/latest`, { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const json = await res.json();
     const cloudData = json.record && json.record.data;
@@ -2041,12 +2040,9 @@ async function cloudLoad(){
 async function cloudSave(data){
   if (!CLOUD_ENABLED) return false;
   try {
-    const res = await fetch(`${CLOUD_CONFIG.BASE_URL}/${CLOUD_CONFIG.BIN_ID}`, {
+    const res = await fetch(CLOUD_CONFIG.BASE_URL, {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Master-Key': CLOUD_CONFIG.API_KEY
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ data })
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -2436,7 +2432,7 @@ async function startRoom(mode, code, host){
   if (!scenario) return;
   code = String(code).replace(/[^a-zA-Z0-9]/g, '').slice(0, 40);
   if (!code) return;
-  const url = 'https://' + JITSI_DOMAIN + '/HopeCareConnect-' + code;
+  const url = 'https://' + JITSI_DOMAIN + '/' + JAAS_APP_ID + '/HopeCareConnect-' + code;
   call.active = true; call.mode = mode; call.seconds = 0; call.fakes = []; call.participants = [];
   $('callTitle').textContent = scenario.title + ' · salle ' + code;
   $('callStatus').textContent = 'Visioconférence en direct (Jitsi Meet)';

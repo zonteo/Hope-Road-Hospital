@@ -1498,7 +1498,7 @@ h2.title,.visio-band h2{
       </div>
 
       <div class="admin-hint info">
-        ☁️ <strong>Synchronisation cloud active.</strong> Les modifications sont enregistrées dans un stockage partagé (JSONBin.io) et apparaissent sur tous les navigateurs et appareils en quelques secondes.
+        💾 <strong>Stockage partagé :</strong> les modifications sont enregistrées via le serveur Netlify dans le service JSONBin.io. L’état actuel de la synchronisation s’affiche en haut de cette page.
       </div>
 
       <div class="admin-tabs" id="adminTabs">
@@ -1760,7 +1760,7 @@ h2.title,.visio-band h2{
         <div class="admin-card">
           <div class="admin-card-head"><h3>État de la synchronisation</h3></div>
           <div class="sync-status" id="syncStatus2"><span class="dot"></span><span>—</span></div>
-          <p style="font-size:.82rem;color:var(--muted);margin-top:10px">La synchronisation utilise le service cloud gratuit <strong>JSONBin.io</strong>. Les données sont partagées via une clé publique, protégée par un mot de passe d'administration côté interface. Pour un usage en production, il est recommandé d'utiliser un backend dédié avec authentification.</p>
+          <p style="font-size:.82rem;color:var(--muted);margin-top:10px">La clé d’accès à JSONBin.io est gardée côté serveur (variables d’environnement Netlify) et n’apparaît pas dans la page. Si le message indique « indisponible », vérifiez la fonction Netlify « jsonbin » et les variables JSONBIN_BIN_ID et JSONBIN_MASTER_KEY.</p>
         </div>
       </div>
 
@@ -1993,7 +1993,8 @@ const DEFAULT_DATA = {
 };
 
 /* ═══════════════ GESTION DES DONNÉES ═══════════════ */
-const STORAGE_KEY = 'hopecare_connect_data_v4';
+const STORAGE_KEY = 'hope_road_hospital_data_v4';
+const LEGACY_STORAGE_KEY = 'hopecare_connect_data_v4'; // ancienne clé : lue une seule fois pour migrer les données
 
 function deepClone(o){ return JSON.parse(JSON.stringify(o)); }
 function mergeData(imp){
@@ -2011,7 +2012,11 @@ function safeRich(s){ /* n'autorise que <br> et <em> */
 
 function loadLocalData(){
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    let saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved){
+      const old = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (old){ saved = old; localStorage.setItem(STORAGE_KEY, old); }
+    }
     if (saved) return mergeData(JSON.parse(saved));
   } catch(e){ console.warn(e); }
   return deepClone(DEFAULT_DATA);
@@ -2444,7 +2449,7 @@ async function startRoom(mode, code, host){
   if (!scenario) return;
   code = String(code).replace(/[^a-zA-Z0-9]/g, '').slice(0, 40);
   if (!code) return;
-  const url = 'https://' + JITSI_DOMAIN + '/' + JAAS_APP_ID + '/HopeCareConnect-' + code;
+  const url = 'https://' + JITSI_DOMAIN + '/' + JAAS_APP_ID + '/HopeRoadHospital-' + code;
   call.active = true; call.mode = mode; call.seconds = 0; call.fakes = []; call.participants = [];
   $('callTitle').textContent = scenario.title + ' · salle ' + code;
   $('callStatus').textContent = 'Visioconférence en direct (Jitsi Meet)';
@@ -2976,7 +2981,7 @@ $('exportBtn').addEventListener('click', () => {
   const a = document.createElement('a');
   const date = new Date().toISOString().split('T')[0];
   a.href = url;
-  a.download = `hopecare-connect-sauvegarde-${date}.json`;
+  a.download = `hope-road-hospital-sauvegarde-${date}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -3032,6 +3037,7 @@ $('refreshCloudBtn').addEventListener('click', async () => {
 $('clearLocalBtn').addEventListener('click', () => {
   if (!confirm('Supprimer les données locales de ce navigateur ? Le site rechargera depuis le cloud.')) return;
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(LEGACY_STORAGE_KEY);
   toast('Cache local vidé. Rechargement…');
   setTimeout(() => window.location.reload(), 1200);
 });
@@ -3067,11 +3073,19 @@ async function cloudSync(){
   updateSyncBadge('ok');
   console.log('☁️ Données synchronisées depuis le cloud.');
 }
+/* Limite les appels au service cloud : pas plus d'une lecture toutes les 15 s,
+   et aucune lecture pendant que la page est masquée (économise le quota JSONBin). */
+let lastCloudRead = 0;
+function cloudSyncThrottled(){
+  if (document.hidden || Date.now() - lastCloudRead < 15000) return;
+  lastCloudRead = Date.now();
+  cloudSync();
+}
 if (CLOUD_ENABLED){
-  setInterval(cloudSync, 20000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) cloudSync(); });
-  window.addEventListener('focus', cloudSync);
-  window.addEventListener('online', cloudSync);
+  setInterval(cloudSyncThrottled, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) cloudSyncThrottled(); });
+  window.addEventListener('focus', cloudSyncThrottled);
+  window.addEventListener('online', cloudSyncThrottled);
 }
 
 /* ═══════════════ ACCÈS VISIO : DOCTEUR / ADMINISTRATEUR ═══════════════ */
@@ -3568,12 +3582,12 @@ function renderPat(){
 }
 function dlPatCsv(){
   const q = x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';
-  download('patients-hopecare-' + todayLocal() + '.csv', '\ufeff' + [PAT_HEAD].concat(patExportRows()).map(l => l.map(q).join(';')).join('\n'), 'text/csv');
+  download('patients-hope-road-hospital-' + todayLocal() + '.csv', '\ufeff' + [PAT_HEAD].concat(patExportRows()).map(l => l.map(q).join(';')).join('\n'), 'text/csv');
 }
 function dlPatXls(){
   const e = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1"><thead><tr style="background:#0e7c86;color:#ffffff">' + PAT_HEAD.map(t => '<th>' + e(t) + '</th>').join('') + '</tr></thead><tbody>' + patExportRows().map(r => '<tr>' + r.map(c => '<td style="mso-number-format:\'@\'">' + e(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></body></html>';
-  download('patients-hopecare-' + todayLocal() + '.xls', html, 'application/vnd.ms-excel;charset=utf-8');
+  download('patients-hope-road-hospital-' + todayLocal() + '.xls', html, 'application/vnd.ms-excel;charset=utf-8');
 }
 function printPat(){
   if (!$('rdvModal').classList.contains('open')) openRdvViewer();

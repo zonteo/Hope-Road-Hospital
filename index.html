@@ -2048,17 +2048,38 @@ async function cloudLoad(){
   return r.status === 'ok' ? r.data : null;
 }
 
-async function cloudSave(data){
+/* Mot de passe de synchronisation : demandé une fois par session (onglet), jamais écrit dans la page. */
+const SYNC_TOKEN_KEY = 'hrh_sync_token';
+let lastCloudError = '';
+function getSyncToken(ask){
+  let t = '';
+  try { t = sessionStorage.getItem(SYNC_TOKEN_KEY) || ''; } catch(e){}
+  if (!t && ask){
+    t = (window.prompt('Mot de passe de synchronisation (demandé une fois par session) :') || '').trim();
+    if (t){ try { sessionStorage.setItem(SYNC_TOKEN_KEY, t); } catch(e){} }
+  }
+  return t;
+}
+function forgetSyncToken(){ try { sessionStorage.removeItem(SYNC_TOKEN_KEY); } catch(e){} }
+
+/* Retour : true = envoyé, false = échec, null = rien envoyé (pas de mot de passe disponible). */
+async function cloudSave(data, ask = false){
+  lastCloudError = '';
   if (!CLOUD_ENABLED) return false;
+  const token = getSyncToken(ask);
+  if (!token){ lastCloudError = 'cancel'; return null; }
   try {
     const res = await fetch(`${CLOUD_CONFIG.BASE_URL}/latest`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
       body: JSON.stringify({ data })
     });
+    if (res.status === 401){ forgetSyncToken(); lastCloudError = 'auth'; return false; }
+    if (res.status === 503){ lastCloudError = 'config'; return false; }
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return true;
   } catch(e){
+    lastCloudError = 'network';
     console.warn('Cloud save failed', e);
     return false;
   }
@@ -2115,7 +2136,8 @@ async function initCloudSync(){
     renderSite();
     updateSyncBadge('ok');
   } else if (r.status === 'empty'){
-    const ok = await cloudSave(DATA);
+    const ok = await cloudSave(DATA, false);
+    if (ok === null) return;
     pendingCloud = !ok;
     updateSyncBadge(ok ? 'ok' : 'err');
   } else {
@@ -2129,9 +2151,9 @@ async function saveAll(data){
   let cloudOk = false;
   if (CLOUD_ENABLED){
     updateSyncBadge('wait');
-    cloudOk = await cloudSave(data);
-    pendingCloud = !cloudOk;
-    updateSyncBadge(cloudOk ? 'ok' : 'err');
+    cloudOk = await cloudSave(data, true);
+    pendingCloud = cloudOk !== true;
+    updateSyncBadge(cloudOk === true ? 'ok' : 'err');
   } else {
     updateSyncBadge('disabled');
   }
@@ -2961,7 +2983,15 @@ $('adminSaveBtn').addEventListener('click', async () => {
   renderSite();
   markUnsaved(false);
   if (res.cloudEnabled && res.cloudOk) toast('✅ Modifications enregistrées et synchronisées sur tous vos appareils.');
-  else if (res.cloudEnabled && !res.cloudOk) toast('⚠️ Enregistré localement, mais la synchronisation cloud a échoué.');
+  else if (res.cloudEnabled && !res.cloudOk){
+    const why = {
+      auth: 'mot de passe de synchronisation incorrect (le mot de passe vous sera redemandé).',
+      config: 'synchronisation non configurée sur Netlify (variable SYNC_TOKEN manquante).',
+      cancel: 'mot de passe non saisi.',
+      network: 'connexion au serveur impossible.'
+    }[lastCloudError] || 'erreur inconnue.';
+    toast('⚠️ Enregistré localement, mais non synchronisé : ' + why);
+  }
   else toast('💾 Enregistré localement (synchronisation cloud désactivée).');
 });
 
@@ -3051,7 +3081,8 @@ async function cloudSync(){
   if (!CLOUD_ENABLED) return;
   if (pendingCloud){
     // Des modifications locales n'ont pas encore été envoyées : on les envoie d'abord.
-    const ok = await cloudSave(DATA);
+    const ok = await cloudSave(DATA, false);
+    if (ok === null) return;
     pendingCloud = !ok;
     updateSyncBadge(ok ? 'ok' : 'err');
     return;

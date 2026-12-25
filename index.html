@@ -1271,7 +1271,9 @@ h2.title,.visio-band h2{
       <div class="form-row"><div class="f-field"><label for="pt-city">Quartier / Ville</label><input id="pt-city" type="text" /></div>
       <div class="f-field"><label for="pt-birth">Date de naissance</label><input id="pt-birth" type="date" /></div></div>
       <div class="f-field otp-only" hidden><label for="pt-channel">Recevoir mon code de vérification par</label><select id="pt-channel"><option value="whatsapp">WhatsApp</option><option value="sms">SMS (Orange, MTN, Moov)</option></select></div>
-      <label class="rd-consent"><input type="checkbox" id="pt-ok" /><span>J'accepte que la clinique enregistre ces informations pour mon suivi et me contacte par WhatsApp.</span></label>
+      <div class="f-field"><label for="pt-photo">Photo du visage * (prise de vue ou capture d'écran)</label><input id="pt-photo" type="file" accept="image/*" capture="user" /></div>
+      <div id="pt-photo-prev" class="pt-photo-prev"></div>
+      <label class="rd-consent"><input type="checkbox" id="pt-ok" /><span>J'accepte que la clinique enregistre ces informations, y compris ma photo, pour mon suivi et me contacte par WhatsApp.</span></label>
       <div class="rdv-actions"><button type="button" class="btn primary" id="ptSave">Obtenir mon Code Patient</button></div>
     </div>
       <div class="pat-card" id="ptResult"><div class="pc-lab">Votre Code Patient</div><div class="pc-code pc-ghost">HC-0700000000</div><p>Votre Code Patient et votre code d'accès (attribué automatiquement) apparaîtront ici dès votre inscription. Exemple : le numéro 07 00 00 00 00 donne le code HC-0700000000.</p></div>
@@ -1302,8 +1304,9 @@ h2.title,.visio-band h2{
     <div class="f-field"><label for="rd-note">Motif (facultatif)</label><textarea id="rd-note"></textarea></div>
     <label class="rd-consent"><input type="checkbox" id="rd-ok" /><span>J'accepte que mes informations soient utilisées pour gérer mon rendez-vous et que la clinique me contacte par WhatsApp.</span></label>
     <div class="rd-done" id="rdDone" hidden></div>
+    <div class="rd-done rd-mine" id="rdMine" hidden></div>
     <input type="text" id="rd-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" />
-    <div class="rdv-actions"><button type="button" class="btn primary" id="rdvSend">Enregistrer mon rendez-vous</button><button type="button" class="btn outline rv-open" id="rdvView">📋 Visualiser mes rendez-vous</button></div>
+    <div class="rdv-actions"><button type="button" class="btn primary" id="rdvSend">Enregistrer mon rendez-vous</button></div>
   </div>
     </div>
   </div>
@@ -3312,12 +3315,40 @@ function fillSlots(){
   });
   if (cur && !taken.has(cur)) sel.value = cur;
 }
-function rdvDone(r, fri){
+function rdvWaText(r, pin, edited){
+  const lines = [
+    edited ? '🔄 Modification de votre rendez-vous — Hope Road Hospital' : '✅ Demande de rendez-vous enregistrée — Hope Road Hospital',
+    '',
+    'Référence : ' + r.ref,
+    'Code patient : ' + r.code,
+    "Code d'accès : " + (pin || '—'),
+    'Service : ' + r.service,
+    'Date souhaitée : ' + dateFr(r.date),
+    'Heure souhaitée : ' + r.time,
+    'Type de consultation : ' + r.mode,
+    r.note ? 'Motif : ' + r.note : null,
+    '',
+    'Statut : en attente de validation par le Docteur. Vous recevrez la confirmation définitive.'
+  ];
+  return lines.filter(x => x !== null).join('\n');
+}
+function rdvWaButton(r, pin, edited){
+  const b = h('button', '', '📲 Envoyer la confirmation sur WhatsApp'); b.type = 'button';
+  b.addEventListener('click', () => window.open('https://wa.me/' + waPatient(r.tel) + '?text=' + encodeURIComponent(rdvWaText(r, pin, edited)), '_blank'));
+  return b;
+}
+let editingRdvId = null;
+function rdvDone(r, fri, confirmable, pin, edited){
   const box = $('rdDone'); box.innerHTML = '';
   box.append(h('strong', '', '✅ Votre demande est enregistrée'), h('p', '', 'Référence ' + r.ref + ' · ' + dateFr(r.date) + ' à ' + r.time));
   box.append(h('p', '', '📲 Vous recevrez la confirmation par message WhatsApp sur le +' + waPatient(r.tel) + ' dès que le Docteur aura validé votre rendez-vous.'));
   if (fri) box.append(h('p', '', '🌿 Le vendredi est le jour de repos du Docteur : un autre médecin de la clinique pourra vous recevoir. Vous serez informée par WhatsApp.'));
   box.append(h('p', '', '🆔 Votre Code Patient : ' + patientCode(r.tel) + (getPat().some(x => x.code === patientCode(r.tel)) ? '' : ' — inscrivez-vous dans « Espace patient » pour être prévenue lors des téléconsultations.')));
+  if (confirmable){
+    box.append(rdvWaButton(r, pin, edited));
+    const cb = h('button', 'btn primary', '✔ Confirmer le rendez-vous'); cb.type = 'button';
+    cb.addEventListener('click', resetBookingForm); box.append(cb);
+  }
   box.hidden = false; box.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 async function verifyPatient(code, pinh){
@@ -3325,10 +3356,70 @@ async function verifyPatient(code, pinh){
   if (Cloud.on() && Cloud.c){ try { const { data, error } = await Cloud.c.rpc('patient_check', { p_code: code, p_pinh: pinh }); if (!error) return !!data; } catch(e){} }
   return getPat().some(x => x.code === code && x.pinh === pinh);
 }
-function prefillBooking(){
-  const me = getMe(); if (!me || !me.code) return;
-  $('rd-code').value = me.code; if (me.name) $('rd-name').value = me.name; if (me.tel) $('rd-tel').value = '+' + me.tel;
-  $('rd-pin').value = ''; $('rd-pin').placeholder = 'Déjà enregistré ici';
+/* Quand le Code Patient est saisi, affiche les informations de la patiente (lecture seule). */
+function lookupBookingPatient(){
+  const raw = $('rd-code').value.trim().toUpperCase().replace(/\s+/g, '');
+  if (!raw){ clearBookingPatient(); return; }
+  const code = /^HC-/.test(raw) ? raw : patientCode(raw);
+  const p = getPat().find(x => x.code === code);
+  if (!p){ clearBookingPatient(); return; }
+  $('rd-name').value = p.name; $('rd-name').readOnly = true;
+  $('rd-tel').value = '+' + p.tel; $('rd-tel').readOnly = true;
+}
+function clearBookingPatient(){
+  ['rd-name', 'rd-tel'].forEach(id => { $(id).value = ''; $(id).readOnly = false; });
+}
+$('rd-code').addEventListener('input', lookupBookingPatient);
+
+function bookingCode(){
+  const raw = $('rd-code').value.trim().toUpperCase().replace(/\s+/g, '');
+  if (!raw) return '';
+  return /^HC-/.test(raw) ? raw : patientCode(raw);
+}
+/* Affiche les rendez-vous en cours une fois le code d'accès (6 chiffres) vérifié. */
+async function refreshMyBookings(){
+  const box = $('rdMine'); box.hidden = true; box.innerHTML = '';
+  const code = bookingCode(), pin = $('rd-pin').value.trim();
+  if (!code || !/^\d{6}$/.test(pin)) return;
+  const p = getPat().find(x => x.code === code);
+  if (!p || !p.pinh || (await pinHash(code, pin)) !== p.pinh) return;
+  const mine = getRdv().filter(r => r.code === code && r.status !== 'Annulé');
+  box.hidden = false; box.append(h('strong', '', 'Vos rendez-vous en cours'));
+  if (!mine.length){ box.append(h('p', '', 'Aucun rendez-vous en cours.')); return; }
+  mine.forEach(r => {
+    const row = h('div', 'rd-mine-row', r.ref + ' · ' + dateFr(r.date) + ' à ' + r.time + ' · ' + r.service + ' · ' + r.mode + ' · ' + r.status);
+    const mod = h('button', '', '✏️ Modifier'); mod.type = 'button'; mod.addEventListener('click', () => startEditRdv(r.id));
+    const can = h('button', '', '✖ Annuler'); can.type = 'button'; can.addEventListener('click', () => cancelRdv(r.id));
+    row.append(mod, can); box.append(row);
+  });
+}
+function startEditRdv(id){
+  const r = getRdv().find(x => x.id === id); if (!r) return;
+  editingRdvId = id;
+  $('rd-date').value = r.date; fillSlots();
+  $('rd-time').value = r.time; $('rd-svc').value = r.service; $('rd-mode').value = r.mode; $('rd-note').value = r.note || '';
+  $('rdvSend').textContent = 'Enregistrer la modification'; $('rdvSend').disabled = false;
+  toast('Modifiez la date, l\'heure ou les informations, puis enregistrez.');
+}
+function cancelRdv(id){
+  if (!confirm('Annuler ce rendez-vous ?')) return;
+  const list = getRdv(), r = list.find(x => x.id === id); if (!r) return;
+  r.status = 'Annulé'; if (!setRdv(list)) return;
+  if (Cloud.on() && !Cloud.authed) Cloud.submit('rdv', 'id', r);
+  toast('Rendez-vous annulé.'); fillSlots(); renderStats(); refreshMyBookings();
+}
+$('rd-code').addEventListener('input', refreshMyBookings);
+$('rd-pin').addEventListener('input', refreshMyBookings);
+
+/* Vide tout le formulaire de rendez-vous pour une nouvelle demande. */
+function resetBookingForm(){
+  editingRdvId = null; $('rdvSend').textContent = 'Enregistrer mon rendez-vous';
+  $('rdMine').hidden = true; $('rdMine').innerHTML = '';
+  ['rd-code', 'rd-name', 'rd-tel', 'rd-date', 'rd-note', 'rd-pin'].forEach(id => { const el = $(id); el.value = ''; el.readOnly = false; });
+  $('rd-time').value = ''; $('rd-ok').checked = false; $('rdFriday').hidden = true;
+  $('rdvSend').disabled = false; $('rdDone').hidden = true; $('rdDone').innerHTML = '';
+  fillSlots(); renderStats();
+  toast('Formulaire vidé. Vous pouvez saisir un nouveau rendez-vous.');
 }
 $('rdvSend').addEventListener('click', async () => {
   if (OTP_ON){ await otpBook(); return; }
@@ -3339,22 +3430,32 @@ $('rdvSend').addEventListener('click', async () => {
   if (name.length < 3){ toast('Indiquez votre nom et prénoms.'); return; }
   if (wa.length < 11 || wa.length > 15){ toast('Indiquez un numéro WhatsApp valide, avec l\'indicatif (ex. +225 07 00 00 00 00).'); return; }
   if (code !== patientCode(tel)){ toast('Le Code Patient ne correspond pas au numéro WhatsApp saisi.'); return; }
-  const pin = v('rd-pin'), me = getMe();
-  const pinh = pin ? await pinHash(code, pin) : (me && me.code === code ? me.pinh : '');
+  const pin = v('rd-pin');
+  const pinh = pin ? await pinHash(code, pin) : '';
   if (!pinh){ toast('Saisissez votre code d\'accès.'); return; }
   if (!(await verifyPatient(code, pinh))){ toast('Code Patient ou code d\'accès incorrect. Vous devez d\'abord vous inscrire dans l\'Espace patient.'); return; }
   if (!date || dayDiff(date) < 0){ toast('Choisissez une date à venir.'); return; }
   if (!time){ toast('Choisissez une heure.'); return; }
   if (!$('rd-ok').checked){ toast('Veuillez accepter l\'utilisation de vos informations pour continuer.'); return; }
   const list = getRdv();
-  if (list.some(r => r.date === date && r.time === time && r.status !== 'Annulé')){ toast('Ce créneau vient d\'être pris : choisissez une autre heure.'); fillSlots(); return; }
-  const r = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ref: 'RDV-' + Math.random().toString(36).slice(2, 6).toUpperCase(), created: new Date().toISOString(),
-    code: code, name: name, tel: tel, service: v('rd-svc'), mode: v('rd-mode'), date: date, time: time, note: v('rd-note'), status: 'En attente' };
-  list.push(r); if (!setRdv(list)) return;
-  if (Cloud.on() && !Cloud.authed) Cloud.submit('rdv', 'id', r);
-  rdvDone(r, isFri(date)); toast('Demande enregistrée ✅');
-  ['rd-date', 'rd-note', 'rd-pin'].forEach(id => $(id).value = ''); $('rd-ok').checked = false; $('rdFriday').hidden = true;
-  fillSlots(); renderStats();
+  if (list.some(x => x.id !== editingRdvId && x.date === date && x.time === time && x.status !== 'Annulé')){ toast('Ce créneau vient d\'être pris : choisissez une autre heure.'); fillSlots(); return; }
+  const edited = !!editingRdvId;
+  let saved = null;
+  if (edited){
+    saved = list.find(x => x.id === editingRdvId);
+    if (!saved){ toast('Rendez-vous introuvable.'); return; }
+    Object.assign(saved, { service: v('rd-svc'), mode: v('rd-mode'), date: date, time: time, note: v('rd-note'), status: 'En attente', modified: new Date().toISOString() });
+  } else {
+    saved = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ref: 'RDV-' + Math.random().toString(36).slice(2, 6).toUpperCase(), created: new Date().toISOString(),
+      code: code, name: name, tel: tel, service: v('rd-svc'), mode: v('rd-mode'), date: date, time: time, note: v('rd-note'), status: 'En attente' };
+    list.push(saved);
+  }
+  if (!setRdv(list)) return;
+  if (Cloud.on() && !Cloud.authed) Cloud.submit('rdv', 'id', saved);
+  editingRdvId = null;
+  rdvDone(saved, isFri(date), true, pin, edited); $('rdvSend').disabled = true;
+  toast(edited ? 'Modification enregistrée ✅' : 'Demande enregistrée ✅ — cliquez sur « Confirmer le rendez-vous » pour un autre rendez-vous.');
+  fillSlots(); renderStats(); refreshMyBookings();
 });
 
 /* ── Interface « Visualiser mes rendez-vous » (mot de passe) ── */
@@ -3454,7 +3555,6 @@ function renderRv(){
     c.append(act, panel); box.appendChild(c);
   });
 }
-$('rdvView').addEventListener('click', openRdvViewer);
 $('rdvOpenAdmin').addEventListener('click', openRdvViewer);
 $('rvClose').addEventListener('click', closeRv);
 $('rdvModal').addEventListener('click', e => { if (e.target === $('rdvModal')) closeRv(); });
@@ -3567,7 +3667,7 @@ function registerPatient(d, by){
   if (name.length < 3) return { ok: false, msg: 'Indiquez le nom et les prénoms.' };
   if (wa.length < 11 || wa.length > 15) return { ok: false, msg: 'Numéro WhatsApp invalide (avec indicatif, ex. +225 07 00 00 00 00).' };
   const list = getPat(), code = patientCode(d.tel), ex = list.find(x => x.code === code);
-  const rec = { code: code, name: name, tel: wa, city: (d.city || '').trim(), birth: d.birth || '', created: ex ? ex.created : new Date().toISOString(), by: ex ? ex.by : by, pinh: d.pinh || (ex && ex.pinh) || '' };
+  const rec = { code: code, name: name, tel: wa, city: (d.city || '').trim(), birth: d.birth || '', created: ex ? ex.created : new Date().toISOString(), by: ex ? ex.by : by, pinh: d.pinh || (ex && ex.pinh) || '', photo: d.photo || (ex && ex.photo) || '' };
   if (ex) Object.assign(ex, rec); else list.push(rec);
   if (!setPat(list)) return { ok: false, msg: 'Enregistrement impossible.' };
   return { ok: true, code: code, rec: rec, exists: !!ex };
@@ -3575,7 +3675,7 @@ function registerPatient(d, by){
 async function copyText(t){ try { await navigator.clipboard.writeText(t); toast('Copié ✔'); } catch(e){ prompt('Copiez :', t); } }
 function encIns(r){ return '[HCINS:' + btoa(unescape(encodeURIComponent(JSON.stringify({ n: r.name, t: r.tel, v: r.city, b: r.birth })))) + ']'; }
 function showPtResult(rec, exists, pin){
-  const box = $('ptResult'); box.innerHTML = ''; box.className = 'pat-card ok';
+  const box = $('ptResult'); box.innerHTML = ''; box.className = 'pat-card ok'; box.hidden = false;
   box.append(h('div', 'pc-tag', exists ? 'Vous êtes déjà inscrite' : '✅ Inscription réussie'), h('div', 'pc-lab', 'Votre Code Patient'), h('div', 'pc-code', rec.code));
   if (pin) box.append(h('div', 'pc-lab', 'Votre code d\'accès (attribué automatiquement)'), h('div', 'pc-code pc-pin', pin),
     h('p', '', 'Notez-le bien : il vous sera demandé avec votre Code Patient pour prendre rendez-vous. Il n\'est affiché qu\'une seule fois.'));
@@ -3587,7 +3687,41 @@ function showPtResult(rec, exists, pin){
     sd.addEventListener('click', () => window.open('https://wa.me/' + waNumber() + '?text=' + encodeURIComponent('Inscription patient Hope Road Hospital\nCode : ' + rec.code + '\nNom : ' + rec.name + '\nTéléphone : +' + rec.tel + '\n' + encIns(rec)), '_blank', 'noopener'));
     row.append(sd);
   }
+  const okb = h('button', 'btn primary', '✔ Confirmer l\'inscription'); okb.type = 'button';
+  okb.addEventListener('click', resetRegistrationForm); row.append(okb);
   box.append(row);
+}
+const PT_RESULT_DEFAULT = $('ptResult').innerHTML;
+/* Photo du visage : redimensionnée et compressée avant d'être enregistrée. */
+let ptPhotoData = '';
+function compressImage(file, max, quality){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+    img.src = url;
+  });
+}
+$('pt-photo').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0];
+  ptPhotoData = ''; $('pt-photo-prev').innerHTML = '';
+  if (!f) return;
+  if (!f.type.startsWith('image/')){ toast('Choisissez une image.'); e.target.value = ''; return; }
+  try { ptPhotoData = await compressImage(f, 240, 0.7); }
+  catch(err){ toast('Photo illisible, essayez une autre image.'); e.target.value = ''; return; }
+  const img = new Image(); img.src = ptPhotoData; img.alt = 'Aperçu de la photo'; img.className = 'pt-photo-img';
+  $('pt-photo-prev').append(img);
+});
+function resetRegistrationForm(){
+  ['pt-name', 'pt-tel', 'pt-city', 'pt-birth'].forEach(id => { $(id).value = ''; });
+  $('pt-ok').checked = false; ptPhotoData = ''; $('pt-photo').value = ''; $('pt-photo-prev').innerHTML = '';
+  const box = $('ptResult'); box.className = 'pat-card'; box.innerHTML = PT_RESULT_DEFAULT;
+  toast('Formulaire vidé. Vous pouvez inscrire une nouvelle patiente.');
 }
 $('ptSave').addEventListener('click', async () => {
   if (OTP_ON){ await otpRegister(); return; }
@@ -3595,12 +3729,13 @@ $('ptSave').addEventListener('click', async () => {
   const tel = $('pt-tel').value, code = patientCode(tel), ex = getPat().find(x => x.code === code);
   if (ex && ex.pinh){ showPtResult(ex, true, ''); toast('Vous êtes déjà inscrite. Votre code d\'accès vous a été remis à l\'inscription.'); return; }
   const pin = randPin(), pinh = await pinHash(code, pin);
-  const r = registerPatient({ name: $('pt-name').value, tel: tel, city: $('pt-city').value, birth: $('pt-birth').value, pinh: pinh }, 'patient');
+  if (!ptPhotoData){ toast('Ajoutez une photo du visage pour finaliser votre inscription.'); return; }
+  const r = registerPatient({ name: $('pt-name').value, tel: tel, city: $('pt-city').value, birth: $('pt-birth').value, pinh: pinh, photo: ptPhotoData }, 'patient');
   if (!r.ok){ toast(r.msg); return; }
   if (Cloud.on() && !Cloud.authed) Cloud.submit('patients', 'code', r.rec);
   try { localStorage.setItem(ME_KEY, JSON.stringify({ code: r.code, pinh: pinh, name: r.rec.name, tel: r.rec.tel })); } catch(e){}
   if (Cloud.on()){ Cloud.startPolling(); if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); }
-  showPtResult(r.rec, false, pin); prefillBooking();
+  showPtResult(r.rec, false, pin);
   ['pt-name','pt-tel','pt-city','pt-birth'].forEach(id => $(id).value = ''); $('pt-ok').checked = false; renderStats();
   toast('Inscription réussie ✅ Notez bien votre code d\'accès.');
 });
@@ -3904,7 +4039,7 @@ $('rdClose').addEventListener('click', closeReader);
 $('readModal').addEventListener('click', e => { if (e.target === $('readModal')) closeReader(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReader(); });
 
-prefillBooking();
+/* Formulaire vide par défaut : les informations apparaissent quand le Code Patient est saisi. */
 
 /* ═══════════════ CARTE DE LOCALISATION ═══════════════ */
 function renderMap(){
@@ -3995,7 +4130,7 @@ async function otpRegister(){
   showOtpBox({ name: name, tel: tel, wa: wa, code: r.data.code || patientCode(tel), channel: $('pt-channel').value });
 }
 function showOtpBox(c){
-  const box = $('ptResult'); box.innerHTML = ''; box.className = 'pat-card ok';
+  const box = $('ptResult'); box.innerHTML = ''; box.className = 'pat-card ok'; box.hidden = false;
   box.append(h('div', 'pc-tag', '📲 Vérification du numéro'), h('div', 'pc-lab', 'Code envoyé par ' + (c.channel === 'sms' ? 'SMS' : 'WhatsApp') + ' au +' + c.wa));
   const inp = h('input', 'pc-otp'); inp.id = 'pt-otp'; inp.maxLength = 4; inp.inputMode = 'numeric'; inp.placeholder = '••••'; inp.autocomplete = 'one-time-code'; box.append(inp);
   box.append(h('p', '', 'Saisissez le code à 4 chiffres reçu (valable 5 minutes).'));
@@ -4006,7 +4141,7 @@ function showOtpBox(c){
     ok.disabled = true; const r = await callFn('verify-otp', { tel: c.tel, code: code, purpose: 'register' }); ok.disabled = false;
     if (!r.ok){ toast(r.data.message || 'Code incorrect ou expiré.'); return; }
     try { localStorage.setItem(ME_KEY, JSON.stringify({ code: c.code, name: c.name, tel: c.wa })); } catch(e){}
-    showPtResult({ code: c.code, name: c.name, tel: c.wa }, false, ''); prefillBooking();
+    showPtResult({ code: c.code, name: c.name, tel: c.wa }, false, '');
     ['pt-name', 'pt-tel', 'pt-city', 'pt-birth'].forEach(id => $(id).value = ''); $('pt-ok').checked = false; renderStats();
     toast('Numéro vérifié ✅ Inscription terminée.');
   });

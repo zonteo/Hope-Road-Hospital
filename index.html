@@ -1522,6 +1522,14 @@ h2.title,.visio-band h2{
 
       <div class="admin-panel active" id="panel-general">
         <div class="admin-card">
+          <div class="admin-card-head"><h3>Mot de passe administrateur</h3></div>
+          <p class="admin-sub">Ce mot de passe sert à se connecter à l'administration et à enregistrer les modifications. Au moins 12 caractères.</p>
+          <div class="admin-field"><label for="pwdCurrent">Mot de passe actuel</label><input id="pwdCurrent" type="password" autocomplete="current-password" /></div>
+          <div class="admin-field"><label for="pwdNew">Nouveau mot de passe</label><input id="pwdNew" type="password" autocomplete="new-password" /></div>
+          <div class="admin-field"><label for="pwdNew2">Confirmer le nouveau mot de passe</label><input id="pwdNew2" type="password" autocomplete="new-password" /></div>
+          <button class="btn primary" id="pwdChangeBtn">🔑 Changer le mot de passe</button>
+        </div>
+        <div class="admin-card">
           <div class="admin-card-head"><h3>Barre supérieure</h3></div>
           <div class="admin-field"><label>Urgences</label><input id="adm-topUrg" /></div>
           <div class="admin-field"><label>Adresse</label><input id="adm-topAddr" /></div>
@@ -1849,7 +1857,7 @@ const CLOUD_KEY = '';   // clé « anon public » (Project Settings → API)
 const OTP_ENABLED = false;   // passez à true APRÈS avoir déployé les fonctions Supabase (dossier supabase/functions)
 const JAAS_APP_ID = 'vpaas-magic-cookie-fef1481c765e4668b97ec3e20b0099ff'; // identifiant JaaS (8x8) — ce n'est pas la clé privée
 const JITSI_DOMAIN = '8x8.vc';   // serveur JaaS utilisé pour les salles (voir l'aide si la vidéo ne démarre pas)
-const ADMIN_HASH = '80b11d65a66dbf916415005e3371c6ddbb9349f7e3a55c97239c2b60c8f95c1e'; /* SHA-256 — le mot de passe n'apparaît plus en clair */
+/* Le mot de passe administrateur n'est plus dans la page : il est vérifié par le serveur (/api/sync/login). */
 async function sha256(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
 
 /* ═══════════════════════════════════════════════════════════
@@ -2649,13 +2657,25 @@ function closeAdmin(){ adminOverlay.classList.remove('open'); document.body.styl
 $('adminLoginBtn').addEventListener('click', tryAdminLogin);
 $('adminPassword').addEventListener('keydown', e => { if (e.key === 'Enter') tryAdminLogin(); });
 let loginFails = 0, lockUntil = 0;
+/* Vérifie un mot de passe auprès du serveur. Retour : 'ok' | 'bad' | 'down' */
+async function serverPasswordCheck(pass){
+  try {
+    const res = await fetch(`${CLOUD_CONFIG.BASE_URL}/login`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pass })
+    });
+    if (res.status === 401) return 'bad';
+    return res.ok ? 'ok' : 'down';
+  } catch(e){ return 'down'; }
+}
 async function tryAdminLogin(){
   if (Date.now() < lockUntil){ toast('Trop de tentatives. Réessayez dans ' + Math.ceil((lockUntil - Date.now())/1000) + ' s.'); return; }
-  let ok = false;
-  try { ok = (await sha256($('adminPassword').value)) === ADMIN_HASH; }
-  catch(e){ toast('Connexion sécurisée (HTTPS) requise pour l\'administration.'); return; }
+  const pass = $('adminPassword').value;
+  const result = await serverPasswordCheck(pass);
+  if (result === 'down'){ toast('Serveur de connexion indisponible. Réessayez plus tard.'); return; }
+  const ok = result === 'ok';
   if (ok){
     loginFails = 0; adminAuthed = true; adminDraft = deepClone(DATA);
+    try { sessionStorage.setItem(SYNC_TOKEN_KEY, pass); } catch(e){}
     $('adminPassword').value = '';
     adminLogin.style.display = 'none'; adminApp.style.display = 'block';
     buildAdminUI(); toast('Bienvenue dans l\'administration');
@@ -2995,6 +3015,26 @@ $('adminSaveBtn').addEventListener('click', async () => {
   else toast('💾 Enregistré localement (synchronisation cloud désactivée).');
 });
 
+$('pwdChangeBtn').addEventListener('click', async () => {
+  const cur = $('pwdCurrent').value, next = $('pwdNew').value, next2 = $('pwdNew2').value;
+  if (next.length < 12){ toast('Le nouveau mot de passe doit contenir au moins 12 caractères.'); return; }
+  if (next !== next2){ toast('Les deux nouveaux mots de passe ne correspondent pas.'); return; }
+  let res = null;
+  try {
+    res = await fetch(`${CLOUD_CONFIG.BASE_URL}/password`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ current: cur, next })
+    });
+  } catch(e){ res = null; }
+  if (res && res.ok){
+    try { sessionStorage.setItem(SYNC_TOKEN_KEY, next); } catch(e){}
+    $('pwdCurrent').value = ''; $('pwdNew').value = ''; $('pwdNew2').value = '';
+    toast('✅ Mot de passe modifié. Utilisez-le désormais pour vous connecter.');
+  }
+  else if (res && res.status === 401) toast('Mot de passe actuel incorrect.');
+  else if (res && res.status === 400) toast('Mot de passe refusé : 12 caractères minimum.');
+  else toast('Changement impossible : serveur indisponible.');
+});
+
 $('adminResetBtn').addEventListener('click', () => {
   if (!confirm('Réinitialiser tout le contenu aux valeurs par défaut ?')) return;
   adminDraft = deepClone(DEFAULT_DATA);
@@ -3140,7 +3180,7 @@ function showAccess(tab){
   setTimeout(() => $(tab === 'host' ? 'accPass' : 'accCode').focus(), 50);
 }
 function closeAccess(){ $('accModal').classList.remove('open'); $('accPass').value = ''; }
-async function localRoleCheck(role, pass){ const x = await sha256(pass); return x === (role === 'admin' ? ADMIN_HASH : role === 'staff' ? PERSONNEL_HASH : DOCTOR_HASH); }
+async function localRoleCheck(role, pass){ if (role === 'admin') return (await serverPasswordCheck(pass)) === 'ok'; const x = await sha256(pass); return x === (role === 'staff' ? PERSONNEL_HASH : DOCTOR_HASH); }
 function openCall(mode){
   if (call.active){ $('callOverlay').classList.add('open'); document.body.style.overflow = 'hidden'; return; }
   accMode = mode;
@@ -3778,8 +3818,9 @@ const Cloud = {
 };
 async function staffCheck(email, pass, role){
   if (Cloud.on()){ if (!email){ toast('Saisissez votre e-mail.'); return false; } return await Cloud.login(email.trim(), pass); }
+  if (role === 'admin') return (await serverPasswordCheck(pass)) === 'ok';
   const x = await sha256(pass);
-  return role === 'admin' ? x === ADMIN_HASH : role === 'doctor' ? x === DOCTOR_HASH : (x === DOCTOR_HASH || x === ADMIN_HASH);
+  return role === 'doctor' ? x === DOCTOR_HASH : (x === DOCTOR_HASH || (await serverPasswordCheck(pass)) === 'ok');
 }
 { const _sr = setRdv, _sp = setPat;
   setRdv = function(a){ const ok = _sr(a); if (ok && Cloud.authed) Cloud.sync('rdv', 'id', a); return ok; };

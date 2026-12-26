@@ -12,7 +12,7 @@
 /* ════════════════ DESIGN SYSTEM ════════════════ */
 :root{
   --teal:#0d9488;--teal-600:#0f766e;--teal-700:#115e59;--teal-50:#f0fdfa;--teal-100:#ccfbf1;
-  --ink:#0b1b1a;--slate:#1e293b;--muted:#334155;--line:#e3ebea;--bg:#ffffff;--soft:#f6faf9;
+  --ink:#000;--slate:#000;--muted:#000;--line:#e3ebea;--bg:#ffffff;--soft:#f6faf9;
   --amber:#f59e0b;--danger:#ef4444;--radius:18px;
   --shadow-sm:0 1px 2px rgba(11,27,26,.06);--shadow:0 10px 30px rgba(11,27,26,.08);
   --shadow-lg:0 26px 60px rgba(11,27,26,.16);
@@ -1056,6 +1056,71 @@ h2.title,.visio-band h2{
 .brand,.brand-text,.brand-name,.brand-sub,footer .brand-name,footer .brand-sub{writing-mode:horizontal-tb!important;text-orientation:mixed!important;transform:none!important}
 .brand-text{min-width:max-content}
 .brand-name{display:block;white-space:nowrap}
+
+/* ── Espace patient : inscription pleine largeur ; rendez-vous sur sa propre page ── */
+.pr-grid{grid-template-columns:1fr!important}
+.pr-right{display:none}
+.pr-grid.mode-rdv .pr-left{display:none}
+.pr-grid.mode-rdv .pr-right{display:block}
+.rdv-back{margin-bottom:14px}
+.rdv-ask{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 26px;text-align:left;box-shadow:var(--shadow-sm)}
+.rdv-ask>p:first-child{font-weight:700;color:var(--ink);margin-bottom:14px;font-size:1.02rem}
+.rdv-ask .rdv-actions{display:flex;gap:10px;flex-wrap:wrap}
+.rdv-ask-no{margin-top:14px;color:var(--muted);font-size:.9rem}
+/* ── Inscription : carte du code à côté de la photo (ordinateur) ── */
+.pt-photo-row{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+.pt-result-col .pat-card{margin-top:0!important;width:100%}
+@media(min-width:900px){.pt-photo-row{grid-template-columns:1fr 1fr}}
+/* ── Champs verrouillés ── */
+input[readonly]{background:#f1f5f4;cursor:not-allowed}
+/* ── Textes en noir dans les champs et les formulaires ── */
+input,select,textarea,label,.f-field label{color:#000}
+/* ── Téléphone : pays + numéro ── */
+.tel-row{display:flex;gap:8px;align-items:stretch}
+.tel-country{flex:0 0 46%;min-width:0}
+#pt-tel{flex:1;min-width:0}
+.tel-hint{display:block;margin-top:6px;font-size:.78rem;color:var(--muted);text-align:left;line-height:1.35}
+/* ── Bouton flottant pour réafficher l'en-tête ── */
+.hdr-fab{position:fixed;left:22px;bottom:22px;z-index:96;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--teal-700);font-size:1.3rem;line-height:1;box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .25s,transform .25s,box-shadow .25s}
+.hdr-fab.show{opacity:1;transform:none;pointer-events:auto}
+.hdr-fab.show:hover{transform:scale(1.08);box-shadow:0 14px 30px rgba(13,148,136,.3)}
+.hdr-fab:focus-visible{outline:3px solid rgba(13,148,136,.35);outline-offset:3px}
+.menu-open .hdr-fab{display:none!important}
+/* ── Caméra d'inscription ── */
+.cam-box{display:flex;flex-direction:column;gap:12px}
+.cam-box video{width:100%;max-width:340px;border-radius:14px;background:#0a1e2e;transform:scaleX(-1);box-shadow:var(--shadow)}
+.cam-box canvas{display:none}
+.cam-actions{display:flex;gap:10px;flex-wrap:wrap}
+.cam-file{font-size:.85rem;color:var(--muted)}
+.cam-file input{margin-top:6px;font-size:.85rem}
+.pt-photo-img{width:120px;height:150px;object-fit:cover;border-radius:14px;margin-top:10px;border:2px solid var(--teal-100)}
+/* ── À la Une : article principal pleine largeur, cases en ligne dessous ── */
+.une-grid{grid-template-columns:1fr!important;gap:18px!important}
+.une-main{min-height:0!important;height:auto;padding:20px 24px!important;align-items:flex-end}
+.une-main .content{max-width:none!important;width:100%}
+.une-main p{max-width:none!important;font-size:.92rem;line-height:1.5;overflow-wrap:anywhere}
+.une-main h3{font-size:1.45rem;margin-bottom:8px}
+.une-main .meta{margin-top:12px}
+.une-side{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px!important}
+.une-card{padding:20px!important}
+@media(max-width:880px){.une-side{grid-template-columns:1fr!important}}
+/* ── À la Une : le cadre de l'article principal s'ajuste à son texte ── */
+.une-main{min-height:0!important;height:auto;padding:28px!important}
+@media(max-width:880px){.une-main{min-height:0!important;padding:22px!important}}
+
+/* ── Zoom des photos au survol de la souris ── */
+.bb-card:hover .bb-photo,.bb-photo:hover{transform:scale(1.08)!important}
+.bb-photo{transition:transform .5s cubic-bezier(.22,.61,.36,1)!important;overflow:hidden}
+.news-thumb,.staff-photo,.doctor-photo-wrap,.gal-item,.hp-frame,.bb-photo{transition:transform .5s cubic-bezier(.22,.61,.36,1)!important;overflow:hidden}
+.news-thumb:hover{transform:scale(1.08)}
+.staff-photo:hover img{transform:scale(1.1)!important}
+.staff-photo:hover .initials{transform:scale(1.15)}
+.staff-photo .initials{transition:transform .5s cubic-bezier(.22,.61,.36,1)}
+.doctor-photo-wrap img{transition:transform .5s cubic-bezier(.22,.61,.36,1)}
+.doctor-photo-wrap:hover img{transform:scale(1.08)}
+.gal-item:hover{transform:scale(1.08)!important}
+.hp-frame:hover{transform:scale(1.04)}
+.bb-photo:hover{transform:scale(1.06)}
 </style>
 </head>
 <body>
@@ -1267,25 +1332,49 @@ h2.title,.visio-band h2{
       <div class="section-head reveal"><div><div class="eyebrow"><svg class="eyebrow-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Patientes &amp; patients</div><h2 class="title">Espace patient</h2><h3 class="subtitle">Inscription</h3><p class="lead">Inscrivez-vous une seule fois : votre code est votre numéro de téléphone précédé de <b>HC-</b>. Un code d'accès personnel vous est attribué automatiquement : il est obligatoire pour prendre rendez-vous et permet de vous prévenir lorsqu'une téléconsultation démarre.</p></div></div>
       <div class="rdv-card">
       <div class="form-row"><div class="f-field"><label for="pt-name">Nom et prénoms *</label><input id="pt-name" type="text" autocomplete="name" /></div>
-      <div class="f-field"><label for="pt-tel">Numéro WhatsApp *</label><input id="pt-tel" type="tel" inputmode="tel" placeholder="+225 07 00 00 00 00" autocomplete="tel" /></div></div>
+      <div class="f-field"><label for="pt-tel">Numéro WhatsApp *</label>
+        <div class="tel-row"><select id="pt-country" class="tel-country" aria-label="Pays"></select><input id="pt-tel" type="tel" inputmode="numeric" autocomplete="tel-national" /></div>
+        <small class="tel-hint" id="pt-tel-hint"></small></div></div>
       <div class="form-row"><div class="f-field"><label for="pt-city">Quartier / Ville</label><input id="pt-city" type="text" /></div>
       <div class="f-field"><label for="pt-birth">Date de naissance</label><input id="pt-birth" type="date" /></div></div>
       <div class="f-field otp-only" hidden><label for="pt-channel">Recevoir mon code de vérification par</label><select id="pt-channel"><option value="whatsapp">WhatsApp</option><option value="sms">SMS (Orange, MTN, Moov)</option></select></div>
-      <div class="f-field"><label for="pt-photo">Photo du visage * (prise de vue ou capture d'écran)</label><input id="pt-photo" type="file" accept="image/*" capture="user" /></div>
+      <div class="pt-photo-row">
+        <div class="pt-photo-col">
+      <div class="f-field"><label>Photo du visage *</label>
+        <div class="cam-box">
+          <video id="ptCamVideo" autoplay playsinline muted hidden></video>
+          <canvas id="ptCamCanvas" hidden></canvas>
+          <div class="cam-actions">
+            <button type="button" class="btn primary small" id="ptCamOpen">📷 Ouvrir la caméra</button>
+            <button type="button" class="btn primary small" id="ptCamShot" hidden>📸 Prendre la photo</button>
+            <button type="button" class="btn outline small" id="ptCamCancel" hidden>Annuler</button>
+          </div>
+        </div>
+      </div>
       <div id="pt-photo-prev" class="pt-photo-prev"></div>
+        </div>
+        <div class="pt-result-col">
+        <div class="pat-card" id="ptResult"><div class="pc-lab">Votre Code Patient</div><div class="pc-code pc-ghost">HC-0700000000</div><p>Votre Code Patient et votre code d'accès (attribué automatiquement) apparaîtront ici dès votre inscription. Exemple : le numéro 07 00 00 00 00 donne le code HC-0700000000.</p></div>
+        </div>
+      </div>
       <label class="rd-consent"><input type="checkbox" id="pt-ok" /><span>J'accepte que la clinique enregistre ces informations, y compris ma photo, pour mon suivi et me contacte par WhatsApp.</span></label>
-      <div class="rdv-actions"><button type="button" class="btn primary" id="ptSave">Obtenir mon Code Patient</button></div>
+      <div class="rdv-actions"><button type="button" class="btn primary" id="ptSave">Obtenir mon Code Patient</button><button type="button" class="btn outline" id="ptCancel">Annuler</button></div>
     </div>
-      <div class="pat-card" id="ptResult"><div class="pc-lab">Votre Code Patient</div><div class="pc-code pc-ghost">HC-0700000000</div><p>Votre Code Patient et votre code d'accès (attribué automatiquement) apparaîtront ici dès votre inscription. Exemple : le numéro 07 00 00 00 00 donne le code HC-0700000000.</p></div>
       <div class="pat-alert cloud-only" hidden><strong>🔔 Déjà inscrite ? Activez les alertes sur cet appareil</strong>
     <p>Quand le Docteur lance une téléconsultation, une alerte s'affiche ici (gardez la page ouverte).</p>
     <div class="pa-row"><input id="pa-code" placeholder="Code Patient ou n° de téléphone" /><input id="pa-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Code d'accès" /><button type="button" class="btn primary" id="ptAlertBtn">Activer</button></div>
     <small id="pa-status"></small></div>
+      <div class="rdv-ask reveal" id="rdvAsk">
+        <p>Voulez-vous prendre un rendez-vous ?</p>
+        <div class="rdv-actions"><button type="button" class="btn primary" id="askYes">Oui</button><button type="button" class="btn outline" id="askNo">Non</button></div>
+        <p class="rdv-ask-no" id="askNoMsg" hidden>D'accord. Vous pourrez prendre rendez-vous à tout moment depuis cette page.</p>
+      </div>
     </div>
     <div class="pr-col pr-right" id="rdv">
+      <button type="button" class="btn outline small rdv-back" id="rdvBack">← Retour à l'inscription</button>
       <div class="section-head reveal"><div><div class="eyebrow"><svg class="eyebrow-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Rendez-vous</div><h2 class="title">Prendre rendez-vous</h2><p class="lead">Réservé aux patients inscrits : saisissez votre Code Patient et votre code d'accès, puis choisissez un créneau. La clinique vous confirme par WhatsApp.</p></div></div>
       <div class="rdv-card reveal">
-    <div class="form-row pin-only"><div class="f-field"><label for="rd-code">Code Patient *</label><input id="rd-code" type="text" placeholder="HC-0700000000" autocomplete="off" /></div>
+    <div class="form-row pin-only"><div class="f-field"><label for="rd-code">Code Patient *</label><input id="rd-code" type="text" inputmode="numeric" placeholder="HC-0700000000" autocomplete="off" value="HC-" /></div>
     <div class="f-field"><label for="rd-pin">Code d'accès *</label><input id="rd-pin" type="password" inputmode="numeric" maxlength="6" placeholder="6 chiffres" autocomplete="off" /></div></div>
     <p class="rd-hint pin-only">Pas encore de code ? <a href="#patient" onclick="document.getElementById('pt-name').focus({preventScroll:false})">Inscrivez-vous d'abord</a> dans l'Espace patient : votre code d'accès vous est attribué automatiquement.</p>
     <div class="otp-only" hidden>
@@ -1294,8 +1383,8 @@ h2.title,.visio-band h2{
       <button type="button" class="btn outline small" id="rdOtpSend">📲 Recevoir mon code</button>
       <p class="rd-hint" style="margin-top:8px">Saisissez d'abord votre numéro WhatsApp ci-dessous, puis demandez votre code : il est valable 5 minutes.</p>
     </div>
-    <div class="form-row"><div class="f-field"><label for="rd-name">Nom et prénoms</label><input id="rd-name" type="text" /></div>
-    <div class="f-field"><label for="rd-tel">Numéro WhatsApp *</label><input id="rd-tel" type="tel" inputmode="tel" placeholder="+225 07 00 00 00 00" autocomplete="tel" /></div></div>
+    <div class="form-row"><div class="f-field"><label for="rd-name">Nom et prénoms</label><input id="rd-name" readonly type="text" /></div>
+    <div class="f-field"><label for="rd-tel">Numéro WhatsApp *</label><input id="rd-tel" type="tel" inputmode="tel" placeholder="Renseigné par le Code Patient" autocomplete="off" readonly /></div></div>
     <div class="form-row"><div class="f-field"><label for="rd-svc">Service</label><select id="rd-svc"><option>Gynécologie</option><option>Suivi de grossesse</option><option>Soins généraux</option><option>Téléconsultation</option><option>Autre</option></select></div>
     <div class="f-field"><label for="rd-date">Date souhaitée</label><input id="rd-date" type="date" /></div></div>
     <div class="form-row"><div class="f-field"><label for="rd-time">Heure souhaitée *</label><select id="rd-time"><option value="">Choisir une date d'abord…</option></select></div>
@@ -1306,7 +1395,7 @@ h2.title,.visio-band h2{
     <div class="rd-done" id="rdDone" hidden></div>
     <div class="rd-done rd-mine" id="rdMine" hidden></div>
     <input type="text" id="rd-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" />
-    <div class="rdv-actions"><button type="button" class="btn primary" id="rdvSend">Enregistrer mon rendez-vous</button></div>
+    <div class="rdv-actions"><button type="button" class="btn primary" id="rdvSend">Enregistrer mon rendez-vous</button><button type="button" class="btn outline" id="rdvCancel">Annuler</button></div>
   </div>
     </div>
   </div>
@@ -3359,7 +3448,7 @@ async function verifyPatient(code, pinh){
 /* Quand le Code Patient est saisi, affiche les informations de la patiente (lecture seule). */
 function lookupBookingPatient(){
   const raw = $('rd-code').value.trim().toUpperCase().replace(/\s+/g, '');
-  if (!raw){ clearBookingPatient(); return; }
+  if (!raw || raw === 'HC-'){ clearBookingPatient(); return; }
   const code = /^HC-/.test(raw) ? raw : patientCode(raw);
   const p = getPat().find(x => x.code === code);
   if (!p){ clearBookingPatient(); return; }
@@ -3367,13 +3456,25 @@ function lookupBookingPatient(){
   $('rd-tel').value = '+' + p.tel; $('rd-tel').readOnly = true;
 }
 function clearBookingPatient(){
-  ['rd-name', 'rd-tel'].forEach(id => { $(id).value = ''; $(id).readOnly = false; });
+  ['rd-name', 'rd-tel'].forEach(id => { $(id).value = ''; $(id).readOnly = true; });
 }
+/* Masque du Code Patient : le préfixe HC- reste toujours affiché, seuls les chiffres sont saisis. */
+(function codeMask(){
+  const rc = $('rd-code');
+  const normalize = () => {
+    const digits = rc.value.replace(/^HC-?/i, '').replace(/\D/g, '').slice(0, 12);
+    rc.value = 'HC-' + digits;
+  };
+  rc.addEventListener('input', normalize);
+  rc.addEventListener('focus', () => { if (rc.value.length < 3) rc.value = 'HC-'; setTimeout(() => rc.setSelectionRange(rc.value.length, rc.value.length), 0); });
+  rc.addEventListener('click', () => setTimeout(() => { if (rc.selectionStart < 3) rc.setSelectionRange(rc.value.length, rc.value.length); }, 0));
+  rc.addEventListener('keydown', e => { if ((e.key === 'Backspace' || e.key === 'Delete') && rc.selectionStart <= 3 && rc.selectionEnd <= 3) e.preventDefault(); });
+})();
 $('rd-code').addEventListener('input', lookupBookingPatient);
 
 function bookingCode(){
   const raw = $('rd-code').value.trim().toUpperCase().replace(/\s+/g, '');
-  if (!raw) return '';
+  if (!raw || raw === 'HC-') return '';
   return /^HC-/.test(raw) ? raw : patientCode(raw);
 }
 /* Affiche les rendez-vous en cours une fois le code d'accès (6 chiffres) vérifié. */
@@ -3410,12 +3511,37 @@ function cancelRdv(id){
 }
 $('rd-code').addEventListener('input', refreshMyBookings);
 $('rd-pin').addEventListener('input', refreshMyBookings);
+/* Espace patient : inscription (par défaut) ou page de rendez-vous (#rdv). */
+function applyPatientMode(){
+  const grid = document.querySelector('#patient .pr-grid');
+  if (!grid) return;
+  grid.classList.toggle('mode-rdv', location.hash === '#rdv');
+}
+window.addEventListener('hashchange', () => {
+  applyPatientMode();
+  if (location.hash === '#rdv' || location.hash === '#patient'){
+    const el = document.getElementById(location.hash.slice(1));
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+});
+applyPatientMode();
+$('askYes').addEventListener('click', () => { $('askNoMsg').hidden = true; location.hash = '#rdv'; });
+$('askNo').addEventListener('click', () => { $('askNoMsg').hidden = false; });
+$('rdvBack').addEventListener('click', () => { location.hash = '#patient'; });
+
+/* Annuler : efface le formulaire de rendez-vous (confirmation si des informations sont saisies). */
+$('rdvCancel').addEventListener('click', () => {
+  const filled = $('rd-code').value.length > 3 || ['rd-name', 'rd-tel', 'rd-date', 'rd-note', 'rd-pin'].some(id => $(id).value.trim()) || !!$('rd-time').value;
+  if (filled && !confirm('Annuler le rendez-vous et effacer le formulaire ?')) return;
+  resetBookingForm();
+});
 
 /* Vide tout le formulaire de rendez-vous pour une nouvelle demande. */
 function resetBookingForm(){
   editingRdvId = null; $('rdvSend').textContent = 'Enregistrer mon rendez-vous';
   $('rdMine').hidden = true; $('rdMine').innerHTML = '';
-  ['rd-code', 'rd-name', 'rd-tel', 'rd-date', 'rd-note', 'rd-pin'].forEach(id => { const el = $(id); el.value = ''; el.readOnly = false; });
+  ['rd-name', 'rd-tel', 'rd-date', 'rd-note', 'rd-pin'].forEach(id => { const el = $(id); el.value = ''; el.readOnly = (id === 'rd-name' || id === 'rd-tel'); });
+  $('rd-code').value = 'HC-';
   $('rd-time').value = ''; $('rd-ok').checked = false; $('rdFriday').hidden = true;
   $('rdvSend').disabled = false; $('rdDone').hidden = true; $('rdDone').innerHTML = '';
   fillSlots(); renderStats();
@@ -3424,7 +3550,7 @@ function resetBookingForm(){
 $('rdvSend').addEventListener('click', async () => {
   if (OTP_ON){ await otpBook(); return; }
   const v = id => $(id).value.trim();
-  let code = v('rd-code').toUpperCase().replace(/\s+/g, ''); if (code && !/^HC-/.test(code)) code = patientCode(code);
+  let code = v('rd-code').toUpperCase().replace(/\s+/g, ''); if (code === 'HC-') code = ''; if (code && !/^HC-/.test(code)) code = patientCode(code);
   const name = v('rd-name'), tel = v('rd-tel'), date = v('rd-date'), time = v('rd-time'), wa = waPatient(tel);
   if (!code){ toast('Saisissez votre Code Patient. Pas encore inscrite ? Inscrivez-vous d\'abord dans l\'Espace patient.'); return; }
   if (name.length < 3){ toast('Indiquez votre nom et prénoms.'); return; }
@@ -3707,26 +3833,122 @@ function compressImage(file, max, quality){
     img.src = url;
   });
 }
-$('pt-photo').addEventListener('change', async (e) => {
-  const f = e.target.files && e.target.files[0];
-  ptPhotoData = ''; $('pt-photo-prev').innerHTML = '';
-  if (!f) return;
-  if (!f.type.startsWith('image/')){ toast('Choisissez une image.'); e.target.value = ''; return; }
-  try { ptPhotoData = await compressImage(f, 240, 0.7); }
-  catch(err){ toast('Photo illisible, essayez une autre image.'); e.target.value = ''; return; }
+function showPtPhotoPreview(){
+  $('pt-photo-prev').innerHTML = '';
+  if (!ptPhotoData) return;
   const img = new Image(); img.src = ptPhotoData; img.alt = 'Aperçu de la photo'; img.className = 'pt-photo-img';
   $('pt-photo-prev').append(img);
+}
+
+
+/* Caméra : fonctionne sur ordinateur (webcam) et sur téléphone. */
+let ptCamStream = null;
+function stopPtCam(){
+  if (ptCamStream){ ptCamStream.getTracks().forEach(t => t.stop()); ptCamStream = null; }
+  $('ptCamVideo').hidden = true; $('ptCamShot').hidden = true; $('ptCamCancel').hidden = true; $('ptCamOpen').hidden = false;
+}
+$('ptCamOpen').addEventListener('click', async () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    toast('Caméra indisponible sur ce navigateur. Essayez avec Google Chrome ou Microsoft Edge.'); return;
+  }
+  try {
+    ptCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+  } catch(err){
+    toast("Caméra inaccessible : autorisez la caméra dans le navigateur (icône de cadenas dans la barre d'adresse)."); return;
+  }
+  const v = $('ptCamVideo'); v.srcObject = ptCamStream; v.hidden = false;
+  try { await v.play(); } catch(err){}
+  $('ptCamOpen').hidden = true; $('ptCamShot').hidden = false; $('ptCamCancel').hidden = false;
+});
+$('ptCamShot').addEventListener('click', () => {
+  const v = $('ptCamVideo');
+  if (!v.videoWidth){ toast('Caméra pas encore prête, patientez une seconde.'); return; }
+  const k = Math.min(1, 240 / Math.max(v.videoWidth, v.videoHeight));
+  const c = $('ptCamCanvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  ptPhotoData = c.toDataURL('image/jpeg', 0.75);
+  showPtPhotoPreview(); stopPtCam();
+  toast('Photo prise ✅');
+});
+$('ptCamCancel').addEventListener('click', stopPtCam);
+
+/* Annuler : efface le formulaire d'inscription (demande confirmation si des informations sont saisies). */
+$('ptCancel').addEventListener('click', () => {
+  const filled = ['pt-name', 'pt-tel', 'pt-city', 'pt-birth'].some(id => $(id).value.trim()) || !!ptPhotoData;
+  if (filled && !confirm('Annuler l\'inscription et effacer le formulaire ?')) return;
+  resetRegistrationForm();
 });
 function resetRegistrationForm(){
   ['pt-name', 'pt-tel', 'pt-city', 'pt-birth'].forEach(id => { $(id).value = ''; });
-  $('pt-ok').checked = false; ptPhotoData = ''; $('pt-photo').value = ''; $('pt-photo-prev').innerHTML = '';
+  $('pt-ok').checked = false; ptPhotoData = ''; $('pt-photo-prev').innerHTML = ''; stopPtCam();
   const box = $('ptResult'); box.className = 'pat-card'; box.innerHTML = PT_RESULT_DEFAULT;
   toast('Formulaire vidé. Vous pouvez inscrire une nouvelle patiente.');
 }
+/* Liste des pays : indicatif et nombre de chiffres du numéro (sans l'indicatif). */
+const PHONE_COUNTRIES = [
+  { iso: 'CI', name: "Côte d'Ivoire", dial: '225', len: 10, trunk: false, ex: '07 07 29 48 48' },
+  { iso: 'FR', name: 'France', dial: '33', len: 9, trunk: true, ex: '6 12 34 56 78' },
+  { iso: 'SN', name: 'Sénégal', dial: '221', len: 9, trunk: false, ex: '77 123 45 67' },
+  { iso: 'ML', name: 'Mali', dial: '223', len: 8, trunk: false, ex: '70 12 34 56' },
+  { iso: 'BF', name: 'Burkina Faso', dial: '226', len: 8, trunk: false, ex: '70 12 34 56' },
+  { iso: 'GN', name: 'Guinée', dial: '224', len: 9, trunk: false, ex: '621 12 34 56' },
+  { iso: 'TG', name: 'Togo', dial: '228', len: 8, trunk: false, ex: '90 12 34 56' },
+  { iso: 'BJ', name: 'Bénin', dial: '229', len: 8, trunk: false, ex: '97 12 34 56' },
+  { iso: 'NE', name: 'Niger', dial: '227', len: 8, trunk: false, ex: '90 12 34 56' },
+  { iso: 'GH', name: 'Ghana', dial: '233', len: 9, trunk: true, ex: '24 123 4567' },
+  { iso: 'NG', name: 'Nigeria', dial: '234', len: 10, trunk: true, ex: '802 123 4567' },
+  { iso: 'CM', name: 'Cameroun', dial: '237', len: 9, trunk: false, ex: '6 71 23 45 67' },
+  { iso: 'CD', name: 'RD Congo', dial: '243', len: 9, trunk: true, ex: '81 234 5678' },
+  { iso: 'MA', name: 'Maroc', dial: '212', len: 9, trunk: true, ex: '6 12 34 56 78' },
+  { iso: 'DZ', name: 'Algérie', dial: '213', len: 9, trunk: true, ex: '5 51 23 45 67' },
+  { iso: 'TN', name: 'Tunisie', dial: '216', len: 8, trunk: false, ex: '20 123 456' },
+  { iso: 'BE', name: 'Belgique', dial: '32', len: 9, trunk: true, ex: '471 23 45 67' },
+  { iso: 'CH', name: 'Suisse', dial: '41', len: 9, trunk: true, ex: '79 123 45 67' },
+  { iso: 'CA', name: 'Canada', dial: '1', len: 10, trunk: false, ex: '514 123 4567' },
+  { iso: 'US', name: 'États-Unis', dial: '1', len: 10, trunk: false, ex: '212 123 4567' },
+  { iso: 'OT', name: 'Autre pays', dial: '', len: 0, other: true }
+];
+function phoneCountry(){ return PHONE_COUNTRIES.find(c => c.iso === $('pt-country').value) || PHONE_COUNTRIES[0]; }
+function phoneLimits(c){ return c.other ? { min: 8, max: 15 } : { min: c.len, max: c.len }; }
+function refreshPhoneField(){
+  const c = phoneCountry(), r = phoneLimits(c), inp = $('pt-tel');
+  inp.maxLength = r.max + 1;
+  inp.placeholder = c.other ? 'Indicatif puis numéro' : 'Ex. ' + c.ex;
+  $('pt-tel-hint').textContent = c.other
+    ? "Autre pays : saisissez l'indicatif du pays suivi du numéro (8 à 15 chiffres)."
+    : (c.trunk ? `${r.max} chiffres, le 0 initial est accepté.` : `${r.max} chiffres pour ${c.name} (indicatif +${c.dial} automatique).`);
+}
+/* Renvoie le numéro au format international (chiffres seulement), ou null si la longueur est incorrecte. */
+function internationalPhone(){
+  const c = phoneCountry(), r = phoneLimits(c);
+  let d = $('pt-tel').value.replace(/\D/g, '');
+  if (c.other) return (d.length >= r.min && d.length <= r.max) ? d : null;
+  if (c.trunk && d.length === r.max + 1 && d.startsWith('0')) d = d.slice(1);
+  return d.length === r.max ? c.dial + d : null;
+}
+(function initPhoneCountries(){
+  const sel = $('pt-country');
+  PHONE_COUNTRIES.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c.iso; o.textContent = c.other ? c.name : `${c.name} (+${c.dial})`;
+    sel.appendChild(o);
+  });
+  sel.value = 'CI';
+  sel.addEventListener('change', () => { $('pt-tel').value = ''; refreshPhoneField(); });
+  $('pt-tel').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+  refreshPhoneField();
+})();
+
 $('ptSave').addEventListener('click', async () => {
   if (OTP_ON){ await otpRegister(); return; }
   if (!$('pt-ok').checked){ toast('Veuillez accepter l\'enregistrement de vos informations.'); return; }
-  const tel = $('pt-tel').value, code = patientCode(tel), ex = getPat().find(x => x.code === code);
+  const tel = internationalPhone();
+  if (!tel){
+    const c = phoneCountry(), r = phoneLimits(c);
+    toast(c.other ? 'Numéro invalide : indicatif suivi du numéro (8 à 15 chiffres).' : `Numéro invalide : ${r.max} chiffres attendus pour ${c.name}.`);
+    return;
+  }
+  const code = patientCode(tel), ex = getPat().find(x => x.code === code);
   if (ex && ex.pinh){ showPtResult(ex, true, ''); toast('Vous êtes déjà inscrite. Votre code d\'accès vous a été remis à l\'inscription.'); return; }
   const pin = randPin(), pinh = await pinHash(code, pin);
   if (!ptPhotoData){ toast('Ajoutez une photo du visage pour finaliser votre inscription.'); return; }
@@ -4119,7 +4341,7 @@ function coolDown(btn, secs, label){
 }
 async function otpRegister(){
   if (!$('pt-ok').checked){ toast('Veuillez accepter l\'enregistrement de vos informations.'); return; }
-  const name = $('pt-name').value.trim(), tel = $('pt-tel').value, wa = waPatient(tel);
+  const name = $('pt-name').value.trim(), tel = internationalPhone() || '', wa = waPatient(tel);
   if (name.length < 3){ toast('Indiquez votre nom et prénoms.'); return; }
   if (wa.length < 11 || wa.length > 15){ toast('Indiquez un numéro WhatsApp valide, avec l\'indicatif (ex. +225 07 00 00 00 00).'); return; }
   const btn = $('ptSave'); btn.disabled = true;
@@ -4503,21 +4725,30 @@ $('id-status-filter').addEventListener('change', idRenderTables);
   paint();
 })();
 
-/* ═══════════════ EN-TÊTE MASQUÉ PENDANT LE DÉFILEMENT ═══════════════ */
+/* ═══════════════ EN-TÊTE MASQUÉ PENDANT LE DÉFILEMENT ═══════════════
+   En haut de page, l'en-tête est visible. Dès qu'on défile, il se cache et reste caché.
+   Un bouton flottant permet de le faire réapparaître. */
 (function(){
   const hdr = document.getElementById('siteHeader');
   if (!hdr) return;
-  const TOP = 120, IDLE = 350;
-  let timer = null, hidden = false;
+  const TOP = 120;
   const menuOpen = () => document.documentElement.classList.contains('menu-open') || document.body.classList.contains('menu-open');
-  const show = () => { if (hidden){ hdr.classList.remove('hdr-hidden'); hidden = false; } };
-  const hide = () => { if (!hidden && window.scrollY > TOP && !menuOpen()){ hdr.classList.add('hdr-hidden'); hidden = true; } };
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'hdrFab'; btn.className = 'hdr-fab';
+  btn.setAttribute('aria-label', 'Afficher le menu'); btn.title = 'Afficher le menu'; btn.textContent = '☰';
+  document.body.appendChild(btn);
+  const refresh = () => {
+    const off = hdr.classList.contains('hdr-hidden');
+    btn.classList.toggle('show', off && window.scrollY > TOP && !menuOpen());
+  };
   window.addEventListener('scroll', () => {
-    if (window.scrollY <= TOP) { clearTimeout(timer); show(); return; }
-    hide();
-    clearTimeout(timer);
-    timer = setTimeout(show, IDLE);
+    if (window.scrollY <= TOP) hdr.classList.remove('hdr-hidden');
+    else if (!menuOpen()) hdr.classList.add('hdr-hidden');
+    refresh();
   }, { passive: true });
+  btn.addEventListener('click', () => { hdr.classList.remove('hdr-hidden'); refresh(); });
+  new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  refresh();
 })();
 </script>
 </body>

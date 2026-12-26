@@ -1105,6 +1105,10 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
 /* ── L'attribut hidden doit toujours cacher l'élément (même sur un bouton .btn) ── */
 [hidden]{display:none!important}
 
+/* ── Espace personnel ── */
+.staff-space-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 22px}
+.staff-space-row span{font-size:.88rem;color:var(--muted)}
+.staff-box{max-width:760px;width:100%;max-height:90vh;overflow:auto}
 /* ── Caméra d'inscription ── */
 .cam-box{display:flex;flex-direction:column;gap:12px}
 .cam-box video{width:100%;max-width:340px;border-radius:14px;background:#0a1e2e;transform:scaleX(-1);box-shadow:var(--shadow)}
@@ -1242,6 +1246,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
 <!-- ══════════ PERSONNEL ══════════ -->
 <section class="section alt" id="personnel">
   <div class="wrap">
+    <div class="staff-space-row"><button class="btn primary small" id="staffOpen" type="button">🔐 Espace personnel</button><span>Réservé aux membres du personnel ayant un code d'accès.</span></div>
     <div class="section-head reveal">
       <div>
         <div class="eyebrow"><svg class="eyebrow-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.5a5 5 0 0 1 4 5.5"/></svg>Notre personnel</div>
@@ -1717,6 +1722,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
             <div class="admin-field"><label>E-mail</label><input id="id-email" /></div>
           </div>
           <div class="admin-field"><label>Missions / description</label><textarea id="id-desc"></textarea></div>
+          <div class="admin-field"><label for="id-code">Code d'accès personnel (6 chiffres)</label><div class="pa-row"><input id="id-code" type="password" inputmode="numeric" maxlength="6" autocomplete="off" /><button class="btn outline small" id="idSetCode" type="button">Définir le code</button></div><small class="admin-hint">Le membre utilise ce code avec son matricule dans l'Espace personnel. Enregistrez d'abord la fiche et publiez-la.</small></div>
           <div class="id-actions">
             <button class="btn primary small" id="idSave" type="button">Enregistrer la fiche</button>
             <button class="btn outline small" id="idPdf" type="button">Fiche PDF</button>
@@ -1894,6 +1900,41 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
 </div>
 
 <div class="doc-banner" id="docBanner" hidden><div class="doc-b-head"><strong id="docTitle">📅 Rendez-vous du jour</strong><span><button type="button" id="docSpeak">🔊 Écouter</button><button type="button" id="docClose" aria-label="Fermer">✕</button></span></div><div id="docList"></div></div>
+<div class="acc-modal" id="staffModal" role="dialog" aria-modal="true" aria-label="Espace personnel"><div class="acc-box staff-box">
+  <button type="button" class="acc-x" id="staffClose" aria-label="Fermer">✕</button>
+  <div id="staffLogin">
+    <h3>Espace personnel</h3>
+    <p class="admin-sub">Connectez-vous avec votre matricule et votre code d'accès personnel pour actualiser vos informations.</p>
+    <div class="f-field"><label for="stMat">Matricule</label><input id="stMat" autocomplete="off" /></div>
+    <div class="f-field"><label for="stCode">Code d'accès (6 chiffres)</label><input id="stCode" type="password" inputmode="numeric" maxlength="6" autocomplete="off" /></div>
+    <button type="button" class="btn primary" id="stLogin" style="width:100%">Se connecter</button>
+  </div>
+  <div id="staffForm" hidden>
+    <h3>Ma fiche</h3>
+    <p class="admin-sub" id="stWho"></p>
+    <div class="id-grid">
+      <div class="f-field"><label for="st-nom">Nom et prénoms</label><input id="st-nom" readonly /></div>
+      <div class="f-field"><label for="st-matricule">Matricule</label><input id="st-matricule" readonly /></div>
+      <div class="f-field"><label for="st-fonction">Fonction</label><input id="st-fonction" readonly /></div>
+      <div class="f-field"><label for="st-sexe">Sexe</label><input id="st-sexe" readonly /></div>
+      <div class="f-field"><label for="st-statut">Statut</label><input id="st-statut" readonly /></div>
+      <div class="f-field"><label for="st-embauche">Date d'embauche</label><input id="st-embauche" readonly /></div>
+      <div class="f-field"><label for="st-tel">Téléphone</label><input id="st-tel" type="tel" /></div>
+      <div class="f-field"><label for="st-email">E-mail</label><input id="st-email" type="email" /></div>
+      <div class="f-field"><label for="st-diplome">Qualification / diplôme</label><input id="st-diplome" /></div>
+      <div class="f-field"><label for="st-ordre">N° d'ordre</label><input id="st-ordre" /></div>
+      <div class="f-field"><label for="st-naissance">Date de naissance</label><input id="st-naissance" type="date" /></div>
+      <div class="f-field"><label for="st-lieu">Lieu de naissance</label><input id="st-lieu" /></div>
+    </div>
+    <div class="f-field"><label for="st-desc">Missions / description</label><textarea id="st-desc"></textarea></div>
+    <div class="f-field"><label>Photo</label><div id="st-photo"></div></div>
+    <div class="id-actions">
+      <button class="btn primary small" id="stSave" type="button">Enregistrer mes informations</button>
+      <button class="btn outline small" id="stLogout" type="button">Se déconnecter</button>
+    </div>
+    <p class="admin-hint">Le nom, la fonction, le matricule, le statut et la date d'embauche sont gérés par l'administration.</p>
+  </div>
+</div></div>
 <div class="acc-modal" id="rdvModal" role="dialog" aria-modal="true" aria-label="Mes rendez-vous"><div class="acc-box rv-box">
   <button type="button" class="acc-x" id="rvClose" aria-label="Fermer">✕</button>
   <div id="rvGate"><h3 style="margin-bottom:6px">Mes rendez-vous</h3><p style="color:var(--muted);font-size:.9rem;margin-bottom:16px">Saisissez le mot de passe du Docteur ou de l'administrateur.</p>
@@ -1943,7 +1984,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
     <div class="f-field"><label for="accRole">Profil</label><select id="accRole"><option value="doctor">Docteur</option><option value="admin">Administrateur</option><option value="staff" hidden disabled>Personnel de la clinique</option></select></div>
     <div class="f-field cloud-only" hidden><label for="accEmail">E-mail</label><input id="accEmail" type="email" autocomplete="username" /></div>
     <div class="f-field"><label for="accPass">Mot de passe</label><input id="accPass" type="password" autocomplete="current-password" /></div>
-    <div class="f-field" id="accJoinWrap" hidden><label for="accJoin">Code de la salle (pour rejoindre une réunion déjà lancée)</label><input id="accJoin" autocomplete="off" /><label for="accJoinName" style="margin-top:10px">Votre nom</label><input id="accJoinName" autocomplete="name" /></div>
+    <div class="f-field" id="accJoinWrap" hidden><label for="accJoin">Code de la salle (pour rejoindre une réunion déjà lancée)</label><input id="accJoin" autocomplete="off" /><label for="accJoinName" style="margin-top:10px">Votre nom et prénoms</label><input id="accJoinName" autocomplete="name" /><label for="accMat" style="margin-top:10px">Votre matricule</label><input id="accMat" autocomplete="off" /></div>
     <button type="button" class="btn primary" id="accHostBtn" style="width:100%">Démarrer la salle</button></div>
   <div class="acc-pane" id="accGuest" style="display:none"><p>Saisissez le code reçu du Docteur pour rejoindre la salle.</p>
     <div class="f-field"><label for="accCode">Code de la salle</label><input id="accCode" type="text" autocomplete="off" /></div>
@@ -3297,6 +3338,20 @@ function showAccess(tab){
   setTimeout(() => $(tab === 'host' ? 'accPass' : 'accCode').focus(), 50);
 }
 function closeAccess(){ $('accModal').classList.remove('open'); $('accPass').value = ''; }
+/* Texte comparable : sans accents, sans ponctuation, en minuscules. */
+function normKey(x){ return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/gi, '').toLowerCase(); }
+/* Retourne la fiche du personnel enregistré dont le matricule et le nom correspondent, sinon null. */
+function findRegisteredStaff(mat, name){
+  const m = normKey(mat), n = normKey(name);
+  if (!m || n.length < 3) return null;
+  for (const svc of (DATA.personnel.services || [])){
+    for (const p of (svc.staff || [])){
+      const pn = normKey(p.name);
+      if (normKey(p.matricule) === m && pn && (pn.includes(n) || n.includes(pn))) return p;
+    }
+  }
+  return null;
+}
 async function localRoleCheck(role, pass){ if (role === 'admin') return (await serverPasswordCheck(pass)) === 'ok'; const x = await sha256(pass); return x === (role === 'staff' ? PERSONNEL_HASH : DOCTOR_HASH); }
 function openCall(mode){
   if (call.active){ $('callOverlay').classList.add('open'); document.body.style.overflow = 'hidden'; return; }
@@ -3327,7 +3382,15 @@ $('accHostBtn').addEventListener('click', async () => {
   if (!ok){ if (++accFails >= 5){ accLock = Date.now() + 60000; accFails = 0; toast('5 échecs : accès bloqué 60 secondes.'); } else toast('Mot de passe incorrect.'); return; }
   accFails = 0;
   if (!st){ hostStart(); return; }
-  if (join){ callName = ($('accJoinName').value || '').trim().slice(0, 40) || (role === 'staff' ? 'Personnel' : 'Docteur'); closeAccess(); startRoom('staff', join, false); return; }
+  if (join){
+    const member = adminAuthed ? { name: ($('accJoinName').value || '').trim() || 'Administrateur' } : findRegisteredStaff($('accMat').value, $('accJoinName').value);
+    if (!member){
+      toast("Accès refusé : vous n'êtes pas enregistré(e) dans la base du personnel. Vérifiez votre nom et votre matricule.");
+      return;
+    }
+    callName = String(member.name).slice(0, 40);
+    closeAccess(); startRoom('staff', join, false); return;
+  }
   if (role === 'staff'){ toast('Le personnel rejoint avec le code de la salle. Seuls le Docteur et l\'administrateur lancent la réunion.'); return; }
   staffRoomOK = true; hostStart();
 });
@@ -3338,6 +3401,90 @@ $('accGuestBtn').addEventListener('click', () => {
   callName = ($('accName').value || '').trim().slice(0, 40) || (mine ? mine.name : 'Patient');
   closeAccess(); startRoom(accMode, c, false);
 });
+/* ═══════════════ ESPACE PERSONNEL (connexion par matricule et code personnel) ═══════════════ */
+let staffSession = null;   /* { matricule, code, member } : en mémoire seulement, effacé à la fermeture de la page */
+let stPhoto = '';
+const staffKey = m => String(m || '').trim().toUpperCase();
+const STAFF_TEXT_FIELDS = ['tel', 'email', 'diplome', 'ordre', 'naissance', 'lieu'];
+async function staffPost(path, body){
+  try {
+    const res = await fetch(`${CLOUD_CONFIG.BASE_URL}/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    let data = {}; try { data = await res.json(); } catch(e){}
+    return { status: res.status, data };
+  } catch(e){ return { status: 0, data: {} }; }
+}
+function showStaffLogin(){ $('staffForm').hidden = true; $('staffLogin').hidden = false; }
+function openStaff(){
+  $('staffModal').classList.add('open');
+  if (staffSession) showStaffForm(); else { showStaffLogin(); setTimeout(() => $('stMat').focus(), 50); }
+}
+function closeStaff(){ $('staffModal').classList.remove('open'); $('stCode').value = ''; }
+function showStaffForm(){
+  const m = staffSession.member;
+  $('staffLogin').hidden = true; $('staffForm').hidden = false;
+  $('stWho').textContent = 'Bonjour ' + (m.name || '') + '. Vous pouvez actualiser les champs modifiables.';
+  $('st-nom').value = m.name || ''; $('st-matricule').value = m.matricule || ''; $('st-fonction').value = m.role || '';
+  $('st-sexe').value = m.sexe || ''; $('st-statut').value = m.statut || ''; $('st-embauche').value = m.embauche || '';
+  STAFF_TEXT_FIELDS.forEach(k => { $('st-' + k).value = m[k] || ''; });
+  $('st-desc').value = m.desc || ''; stPhoto = m.photo || '';
+  createPhotoUploader($('st-photo'), stPhoto, url => { stPhoto = url; });
+}
+$('staffOpen').addEventListener('click', openStaff);
+$('staffClose').addEventListener('click', closeStaff);
+$('staffModal').addEventListener('click', e => { if (e.target === $('staffModal')) closeStaff(); });
+$('stMat').addEventListener('keydown', e => { if (e.key === 'Enter') $('stCode').focus(); });
+$('stCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('stLogin').click(); });
+$('stLogin').addEventListener('click', async () => {
+  const mat = $('stMat').value.trim(), code = $('stCode').value.trim();
+  if (!mat || !code){ toast('Saisissez votre matricule et votre code d\'accès.'); return; }
+  const r = await staffPost('staff-login', { matricule: mat, code });
+  if (r.status === 200){ staffSession = { matricule: mat, code, member: r.data.member }; $('stCode').value = ''; showStaffForm(); return; }
+  if (r.status === 401) toast('Matricule ou code incorrect. Après plusieurs échecs, l\'accès est suspendu quelques minutes.');
+  else if (r.status === 404) toast('Fiche introuvable. Contactez l\'administration.');
+  else toast('Serveur indisponible. Réessayez plus tard.');
+});
+$('stSave').addEventListener('click', async () => {
+  const changes = {};
+  STAFF_TEXT_FIELDS.forEach(k => { changes[k] = $('st-' + k).value.trim(); });
+  changes.desc = $('st-desc').value.trim(); changes.photo = stPhoto || '';
+  const r = await staffPost('staff-update', { matricule: staffSession.matricule, code: staffSession.code, changes });
+  if (r.status === 200){
+    staffSession.member = r.data.member; updateLocalMember(staffSession.matricule, r.data.member);
+    toast('Vos informations sont enregistrées ✅');
+  }
+  else if (r.status === 401){ staffSession = null; showStaffLogin(); toast('Session expirée. Reconnectez-vous.'); }
+  else if (r.status === 413) toast('Photo trop lourde : choisissez une image plus petite.');
+  else toast('Enregistrement impossible. Réessayez.');
+});
+$('stLogout').addEventListener('click', () => { staffSession = null; showStaffLogin(); });
+/* Copie locale de la fiche pour un affichage immédiat (le serveur a déjà enregistré la modification). */
+function updateLocalMember(mat, fields){
+  for (const svc of (DATA.personnel.services || [])) for (const p of (svc.staff || [])){
+    if (staffKey(p.matricule) === staffKey(mat)) Object.assign(p, fields);
+  }
+  try { saveLocalData(DATA); } catch(e){}
+  renderSite();
+}
+/* Définir le code d'accès personnel d'un membre (administrateur). */
+$('idSetCode').addEventListener('click', async () => {
+  const mat = $('id-matricule').value.trim(), code = $('id-code').value.trim();
+  if (!mat){ toast('Saisissez le matricule du membre.'); return; }
+  if (!/^\d{6}$/.test(code)){ toast('Le code d\'accès doit contenir 6 chiffres.'); return; }
+  const token = getSyncToken(true);
+  if (!token) return;
+  let res = null;
+  try {
+    res = await fetch(`${CLOUD_CONFIG.BASE_URL}/staff-code`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ matricule: mat, code })
+    });
+  } catch(e){ res = null; }
+  if (res && res.ok){ $('id-code').value = ''; toast('Code d\'accès personnel défini ✅'); }
+  else if (res && res.status === 401){ forgetSyncToken(); toast('Mot de passe administrateur incorrect.'); }
+  else if (res && res.status === 404) toast('Ce matricule n\'est pas encore publié : cliquez d\'abord sur « Enregistrer & Synchroniser ».');
+  else toast('Impossible de définir le code (serveur indisponible).');
+});
+
 function handleInviteLink(){ const qs = new URLSearchParams(location.search), q = qs.get('salle'), qm = qs.get('m');
   if (qm && SCENARIOS[qm]) accMode = qm;
   if (q){

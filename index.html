@@ -1073,6 +1073,16 @@ h2.title,.visio-band h2{
 @media(min-width:900px){.pt-photo-row{grid-template-columns:1fr 1fr}}
 /* ── Champs verrouillés ── */
 input[readonly]{background:#f1f5f4;cursor:not-allowed}
+/* ── Contours colorés et ombre douce des champs, listes et cases ── */
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]),select,textarea{
+  border:1.5px solid #4fb3a9!important;border-radius:11px!important;box-shadow:0 3px 10px rgba(15,118,110,.14)!important;outline:none}
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([readonly]),select,textarea{background:#fff!important}
+input[readonly]{background:#eef5f4!important;border-color:#9fd3cd!important;box-shadow:0 1px 4px rgba(15,118,110,.08)!important}
+input:not([type=checkbox]):not([type=radio]):not([type=file]):focus,select:focus,textarea:focus{
+  border-color:#0d9488!important;box-shadow:0 0 0 4px rgba(13,148,136,.18),0 4px 14px rgba(15,118,110,.2)!important}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:19px;height:19px;flex-shrink:0;margin-top:2px;border:1.5px solid #4fb3a9;border-radius:6px;background:#fff;box-shadow:0 2px 6px rgba(15,118,110,.2);cursor:pointer;background-size:80%;background-position:center;background-repeat:no-repeat;transition:.15s}
+input[type=checkbox]:checked{background-color:#0d9488;border-color:#0d9488;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round' d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+input[type=checkbox]:focus{box-shadow:0 0 0 4px rgba(13,148,136,.2)}
 /* ── Textes en noir dans les champs et les formulaires ── */
 input,select,textarea,label,.f-field label{color:#000}
 /* ── Téléphone : pays + numéro ── */
@@ -1080,12 +1090,21 @@ input,select,textarea,label,.f-field label{color:#000}
 .tel-country{flex:0 0 46%;min-width:0}
 #pt-tel{flex:1;min-width:0}
 .tel-hint{display:block;margin-top:6px;font-size:.78rem;color:var(--muted);text-align:left;line-height:1.35}
+/* ── Retour à l'administration dans la fenêtre Rendez-vous ── */
+.rv-back-row{margin-bottom:12px}
 /* ── Bouton flottant pour réafficher l'en-tête ── */
 .hdr-fab{position:fixed;left:22px;bottom:22px;z-index:96;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--teal-700);font-size:1.3rem;line-height:1;box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .25s,transform .25s,box-shadow .25s}
 .hdr-fab.show{opacity:1;transform:none;pointer-events:auto}
 .hdr-fab.show:hover{transform:scale(1.08);box-shadow:0 14px 30px rgba(13,148,136,.3)}
 .hdr-fab:focus-visible{outline:3px solid rgba(13,148,136,.35);outline-offset:3px}
 .menu-open .hdr-fab{display:none!important}
+/* ── Contours des champs et des cases : turquoise avec une ombre douce ── */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{border:1.5px solid #6cc3b9!important;border-radius:10px!important;box-shadow:0 2px 8px rgba(15,159,147,.14)!important;transition:border-color .2s,box-shadow .2s}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):focus,select:focus,textarea:focus{border-color:#0f9f93!important;box-shadow:0 0 0 3px rgba(15,159,147,.18),0 6px 16px rgba(15,159,147,.18)!important;outline:none}
+input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18px;box-shadow:0 2px 6px rgba(15,159,147,.28);border-radius:5px;cursor:pointer}
+/* ── L'attribut hidden doit toujours cacher l'élément (même sur un bouton .btn) ── */
+[hidden]{display:none!important}
+
 /* ── Caméra d'inscription ── */
 .cam-box{display:flex;flex-direction:column;gap:12px}
 .cam-box video{width:100%;max-width:340px;border-radius:14px;background:#0a1e2e;transform:scaleX(-1);box-shadow:var(--shadow)}
@@ -1882,6 +1901,7 @@ input,select,textarea,label,.f-field label{color:#000}
     <div class="f-field"><label for="rvPass">Mot de passe</label><input id="rvPass" type="password" autocomplete="current-password" /></div>
     <button type="button" class="btn primary" id="rvGo" style="width:100%">Ouvrir</button></div>
   <div id="rvMain" style="display:none">
+    <div class="rv-back-row"><button type="button" class="btn outline small" id="rvBackAdmin" hidden>← Retour à l'administration</button></div>
     <div class="rv-tabs"><button type="button" class="on" id="rvTabR">📅 Rendez-vous</button><button type="button" id="rvTabP">👥 Patients</button></div>
     <div id="rvRdv">
     <div class="rv-top"><h3>Mes rendez-vous</h3><div class="rv-tools"><select id="rvFilter"><option value="all">Tous</option><option value="today">Aujourd'hui</option><option value="future">À venir</option><option value="past">Passés</option><option value="En attente">En attente</option><option value="Confirmé">Confirmés</option><option value="Reporté">Reportés</option><option value="Orienté">Orientés</option><option value="friday">Vendredis</option><option value="Annulé">Annulés</option></select><input id="rvSearch" type="search" placeholder="Rechercher un nom…" /></div></div>
@@ -1980,10 +2000,10 @@ const DEFAULT_DATA = {
     title: 'Votre santé intime,<br/>à portée de <em>visio</em>.',
     lead: "Hope Road Hospital réunit une clinique de gynécologie et de soins divers, et une plateforme de téléconsultation sécurisée. Consultez votre gynécologue, échangez avec l'équipe soignante ou participez aux réunions de service — depuis chez vous, en quelques clics.",
     stats: [
-      { n: '24', s: '/7', l: 'Téléconsultation' },
-      { n: '22', s: '', l: 'Praticiens' },
-      { n: '8', s: 'k+', l: 'Patientes suivies' },
-      { n: '4,9', s: '/5', l: 'Satisfaction' }
+      { n: '0', s: '', l: 'Téléconsultations', src: 'rdvVisio' },
+      { n: '22', s: '', l: 'Praticiens', src: 'prat' },
+      { n: '0', s: '', l: 'Patientes suivies', src: 'patients' },
+      { n: '4,9', s: '/5', l: 'Satisfaction', src: 'satisfaction' }
     ]
   },
   doctor: {
@@ -2845,20 +2865,25 @@ $('addAnnounce').addEventListener('click', () => { adminDraft.announce.push({ ta
 /* Stats */
 function renderStatsAdmin(){
   const list = $('statsList'); list.innerHTML = '';
-  adminDraft.hero.stats.forEach((s, i) => {
+  adminDraft.hero.stats.forEach((st, i) => {
+    const src = statSource(st), auto = src !== 'manual';
+    const shown = auto ? String(heroFigure(st)) : st.n;
+    const options = STAT_SOURCES.map(([v, t]) => `<option value="${v}"${v === src ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('');
     const div = document.createElement('div'); div.className = 'admin-item';
     div.innerHTML = `<button class="del" data-i="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg></button>
+      <div class="admin-field"><label>Source du chiffre</label><select class="st-src" data-i="${i}">${options}</select></div>
       <div class="admin-grid-3">
-        <div class="admin-field"><label>Chiffre</label><input class="st-n" data-i="${i}" value="${escapeHtml(s.n)}" /></div>
-        <div class="admin-field"><label>Suffixe</label><input class="st-s" data-i="${i}" value="${escapeHtml(s.s)}" /></div>
-        <div class="admin-field"><label>Libellé</label><input class="st-l" data-i="${i}" value="${escapeHtml(s.l)}" /></div>
+        <div class="admin-field"><label>Chiffre${auto ? ' (calculé automatiquement)' : ''}</label><input class="st-n" data-i="${i}" value="${escapeHtml(shown)}" ${auto ? 'readonly' : ''} /></div>
+        <div class="admin-field"><label>Suffixe</label><input class="st-s" data-i="${i}" value="${escapeHtml(st.s || '')}" /></div>
+        <div class="admin-field"><label>Libellé</label><input class="st-l" data-i="${i}" value="${escapeHtml(st.l || '')}" /></div>
       </div>`;
     list.appendChild(div);
   });
   list.querySelectorAll('.del').forEach(b => b.addEventListener('click', () => { adminDraft.hero.stats.splice(+b.dataset.i, 1); renderStatsAdmin(); markUnsaved(true); }));
+  list.querySelectorAll('.st-src').forEach(sel => sel.addEventListener('change', () => { adminDraft.hero.stats[+sel.dataset.i].src = sel.value; renderStatsAdmin(); markUnsaved(true); }));
   ['n','s','l'].forEach(k => list.querySelectorAll('.st-' + k).forEach(inp => inp.addEventListener('input', () => { adminDraft.hero.stats[+inp.dataset.i][k] = inp.value; markUnsaved(true); })));
 }
-$('addStat').addEventListener('click', () => { adminDraft.hero.stats.push({ n: '00', s: '', l: 'Nouveau' }); renderStatsAdmin(); markUnsaved(true); });
+$('addStat').addEventListener('click', () => { adminDraft.hero.stats.push({ n: '00', s: '', l: 'Nouveau', src: 'manual' }); renderStatsAdmin(); markUnsaved(true); });
 
 /* Services */
 function renderServicesAdmin(){
@@ -3361,7 +3386,10 @@ function renderExtras(){
     if (typeof revealObserver !== 'undefined') revealObserver.observe(c);
   });
 }
-{ const _rs = renderSite; renderSite = function(){ _rs.apply(this, arguments); renderExtras(); }; }
+{ const _rs = renderSite; renderSite = function(){ _rs.apply(this, arguments); renderExtras(); refreshAllStats(); }; }
+/* Mise à jour des chiffres clés quand une autre fenêtre ou un autre appareil change les données */
+window.addEventListener('storage', refreshAllStats);
+setInterval(refreshAllStats, 20000);
 renderExtras();
 
 function renderAuroreAdmin(){
@@ -3589,8 +3617,16 @@ let rvAuthed = false, rvFails = 0, rvLock = 0;
 function h(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 function dayDiff(d){ const [y, m, j] = d.split('-').map(Number); return Math.round((new Date(y, m - 1, j) - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 86400000); }
 function dateFr(d){ const [y, m, j] = d.split('-').map(Number); return new Date(y, m - 1, j).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+/* Ouvre la fenêtre Rendez-vous / Patients depuis l'administration : l'administration est fermée pour laisser la place. */
+function openRdvFromAdmin(tab){
+  $('adminOverlay').classList.remove('open');
+  openRdvViewer();
+  if (rvAuthed || adminAuthed) showRvTab(tab);
+  const box = document.querySelector('#rdvModal .rv-box'); if (box) box.scrollTop = 0;
+}
 function openRdvViewer(){
   $('rdvModal').classList.add('open');
+  $('rvBackAdmin').hidden = !adminAuthed;
   const ok = (rvAuthed || adminAuthed) && (!Cloud.on() || Cloud.authed);
   $('rvGate').style.display = ok ? 'none' : 'block'; $('rvMain').style.display = ok ? 'block' : 'none';
   if (ok) showRvTab('rdv'); else setTimeout(() => $('rvPass').focus(), 50);
@@ -3681,7 +3717,7 @@ function renderRv(){
     c.append(act, panel); box.appendChild(c);
   });
 }
-$('rdvOpenAdmin').addEventListener('click', openRdvViewer);
+$('rdvOpenAdmin').addEventListener('click', () => openRdvFromAdmin('rdv'));
 $('rvClose').addEventListener('click', closeRv);
 $('rdvModal').addEventListener('click', e => { if (e.target === $('rdvModal')) closeRv(); });
 $('rvFilter').addEventListener('change', renderRv); $('rvSearch').addEventListener('input', renderRv);
@@ -3722,10 +3758,54 @@ function renderStats(){
   const tele = RS ? RS.teleconsultations : (+localStorage.getItem('hc_visio_n') || 0);
   let rt = []; try { rt = JSON.parse(localStorage.getItem('hc_ratings') || '[]'); } catch(e){}
   const sat = (RS && RS.satisfaction != null) ? String(RS.satisfaction).replace('.', ',') : rt.length ? (Math.round(rt.reduce((a, b) => a + b, 0) / rt.length * 10) / 10).toString().replace('.', ',') : '—';
-  $('heroStats').innerHTML = [
-    { n: fmtN(tele), s: '', l: 'Téléconsultations' }, { n: fmtN(prat), s: '', l: 'Praticiens' },
-    { n: fmtN(RS ? RS.patients : pat), s: '', l: 'Patientes suivies' }, { n: sat, s: sat === '—' ? '' : '/5', l: 'Satisfaction' }
-  ].map(x => `<div class="st"><div class="n">${x.n}<span>${x.s}</span></div><div class="l">${x.l}</div></div>`).join('');
+  renderHeroStats();
+}
+/* Chiffres clés : chaque chiffre est calculé à partir des inscriptions et des rendez-vous ; le libellé reste modifiable. */
+const STAT_SOURCES = [
+  ['manual', 'Valeur saisie à la main'],
+  ['patients', 'Patientes inscrites'],
+  ['rdv', 'Rendez-vous en cours'],
+  ['rdvVisio', 'Rendez-vous en visioconférence'],
+  ['prat', 'Praticiens (personnel)'],
+  ['services', 'Services'],
+  ['satisfaction', 'Satisfaction (avis)']
+];
+function guessStatSrc(label){
+  const l = String(label || '');
+  if (/praticien/i.test(l)) return 'prat';
+  if (/patiente/i.test(l)) return 'patients';
+  if (/satisfaction/i.test(l)) return 'satisfaction';
+  if (/rendez-vous/i.test(l)) return 'rdv';
+  return 'manual';
+}
+function statSource(st){ return st.src || guessStatSrc(st.l); }
+function heroFigure(st){
+  const live = getRdv().filter(r => r.status !== 'Annulé');
+  switch (statSource(st)){
+    case 'patients': return fmtN(getPat().length);
+    case 'rdv': return fmtN(live.length);
+    case 'rdvVisio': return fmtN(live.filter(r => r.mode === 'En visioconférence').length);
+    case 'prat': return fmtN((DATA.personnel.services || []).reduce((t, x) => t + (x.staff || []).length, 0));
+    case 'services': return fmtN((DATA.personnel.services || []).length);
+    case 'satisfaction': {
+      let rt = []; try { rt = JSON.parse(localStorage.getItem('hc_ratings') || '[]'); } catch(e){}
+      return rt.length ? (Math.round(rt.reduce((a, b) => a + b, 0) / rt.length * 10) / 10).toString().replace('.', ',') : '—';
+    }
+    default: return st.n;
+  }
+}
+function refreshAllStats(){ try { renderStats(); } catch(e){} }
+function renderHeroStats(){
+  const el = $('heroStats'); if (!el) return;
+  el.innerHTML = (DATA.hero.stats || []).map(st => {
+    const v = String(heroFigure(st));
+    const src = statSource(st);
+    // Suffixe : pour les compteurs, seulement à partir du millier (ex. 1,2k+) ; pour la satisfaction, « /5 » dès qu'il y a une note.
+    const suffix = src === 'manual' ? (st.s || '')
+      : src === 'satisfaction' ? (v === '—' ? '' : (st.s || ''))
+      : (/k$/.test(v) ? (st.s || '') : '');
+    return `<div class="st"><div class="n">${escapeHtml(v)}<span>${escapeHtml(suffix)}</span></div><div class="l">${escapeHtml(st.l || '')}</div></div>`;
+  }).join('');
 }
 function logVisio(){ try { localStorage.setItem('hc_visio_n', (+localStorage.getItem('hc_visio_n') || 0) + 1); } catch(e){} renderStats(); }
 $('avisStars').addEventListener('click', e => {
@@ -3968,6 +4048,7 @@ function showRvTab(t){
   $('rvTabR').classList.toggle('on', t !== 'pat'); $('rvTabP').classList.toggle('on', t === 'pat');
   if (t === 'pat') renderPat(); else renderRv();
 }
+$('rvBackAdmin').addEventListener('click', () => { closeRv(); $('adminOverlay').classList.add('open'); });
 $('rvTabR').addEventListener('click', () => showRvTab('rdv')); $('rvTabP').addEventListener('click', () => showRvTab('pat'));
 let patSort = { k: 'name', d: 1 };
 function ageOf(b){ const d = new Date(b); if (!b || isNaN(d)) return ''; const n = new Date(); let a = n.getFullYear() - d.getFullYear(); if (n < new Date(n.getFullYear(), d.getMonth(), d.getDate())) a--; return a >= 0 ? a : ''; }
@@ -4040,8 +4121,8 @@ $('pvXls').addEventListener('click', dlPatXls);
 $('pvPdf').addEventListener('click', printPat);
 $('patDlCsv').addEventListener('click', dlPatCsv);
 $('patDlXls').addEventListener('click', dlPatXls);
-$('patDlPdf').addEventListener('click', () => { openRdvViewer(); if (rvAuthed || adminAuthed){ showRvTab('pat'); setTimeout(printPat, 250); } });
-$('patOpenList').addEventListener('click', () => { openRdvViewer(); if (rvAuthed || adminAuthed) showRvTab('pat'); });
+$('patDlPdf').addEventListener('click', () => { openRdvFromAdmin('pat'); setTimeout(printPat, 250); });
+$('patOpenList').addEventListener('click', () => openRdvFromAdmin('pat'));
 $('pvExport').addEventListener('click', () => download('sauvegarde-patients.json', JSON.stringify(getPat()), 'application/json'));
 $('pvImport').addEventListener('click', () => $('pvFile').click());
 $('pvFile').addEventListener('change', e => {
@@ -4059,7 +4140,7 @@ $('pvPasteBtn').addEventListener('click', () => {
   }
   $('pvPaste').value = ''; renderPat(); renderStats(); toast(n ? n + ' inscription(s) importée(s).' : 'Aucune inscription valide trouvée.');
 });
-$('patOpenAdmin').addEventListener('click', () => { openRdvViewer(); if (rvAuthed || adminAuthed) showRvTab('pat'); });
+$('patOpenAdmin').addEventListener('click', () => openRdvFromAdmin('pat'));
 
 /* ── Invitation des patients lors d'une visio lancée par le Docteur ── */
 function openNotify(){

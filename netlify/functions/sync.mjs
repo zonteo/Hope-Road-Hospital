@@ -10,7 +10,7 @@
 //   GET  /staff-reports -> (administrateur) liste des signalements
 //   POST /staff-report-delete -> (administrateur) body { id } : supprime un signalement traité
 import { getStore } from "@netlify/blobs";
-import { scryptSync, randomBytes, timingSafeEqual } from "node:crypto";
+import { scryptSync, randomBytes, timingSafeEqual, createCipheriv, createDecipheriv, createHash } from "node:crypto";
 
 const STORE_NAME = "hope-road-hospital";
 const KEY = "site-data";
@@ -22,10 +22,14 @@ const MAX_ATTEMPTS = 5;
 const LOCK_MS = 15 * 60 * 1000;
 const STAFF_REPORTS_KEY = "staff-reports";
 const PATIENTS_KEY = "patients";
+const ACCOUNTS_KEY = "staff-accounts";
+const PROFILE_REQ_KEY = "profile-requests";
 const APPTS_KEY = "appointments";
 const STATUS_CANCELLED = "Annulé";
 const MAX_REPORTS = 300;
 // Champs renvoyés à l'interface du membre (fiche en lecture seule)
+// Champs qu'un membre peut proposer de corriger (validés ensuite par l'administrateur)
+const STAFF_EDITABLE = ["tel", "email", "diplome", "ordre", "naissance", "lieu", "desc"];
 const STAFF_VISIBLE = ["name", "role", "matricule", "sexe", "statut", "embauche", "tel", "email", "diplome", "ordre", "naissance", "lieu", "desc", "photo"];
 
 const json = (body, status = 200) =>
@@ -45,6 +49,26 @@ function hashSecret(secret, salt) {
 function makeHash(secret) {
   const salt = randomBytes(16).toString("hex");
   return { salt, hash: hashSecret(secret, salt) };
+}
+// Mot de passe du personnel conservé chiffré : l'administrateur peut le remettre au membre s'il l'a oublié.
+// La clé est dérivée de la variable Netlify SYNC_TOKEN (jamais dans le code).
+function pwdKey() {
+  return process.env.SYNC_TOKEN ? createHash("sha256").update("staffpw:" + process.env.SYNC_TOKEN).digest() : null;
+}
+function encPwd(pwd) {
+  const key = pwdKey(); if (!key) return null;
+  const iv = randomBytes(12);
+  const c = createCipheriv("aes-256-gcm", key, iv);
+  const data = Buffer.concat([c.update(String(pwd), "utf8"), c.final()]);
+  return { iv: iv.toString("hex"), tag: c.getAuthTag().toString("hex"), data: data.toString("hex") };
+}
+function decPwd(e) {
+  const key = pwdKey(); if (!key || !e) return null;
+  try {
+    const d = createDecipheriv("aes-256-gcm", key, Buffer.from(e.iv, "hex"));
+    d.setAuthTag(Buffer.from(e.tag, "hex"));
+    return Buffer.concat([d.update(Buffer.from(e.data, "hex")), d.final()]).toString("utf8");
+  } catch (err) { return null; }
 }
 function checkHash(secret, record) {
   return !!(record && record.salt && record.hash && safeEqual(hashSecret(secret, record.salt), record.hash));
@@ -79,26 +103,35 @@ const plausibleCode = (c) => typeof c === "string" && c.length >= 1 && c.length 
 /* Vérifie le matricule et le code personnel. Renvoie { ok, member } ou { ok:false, status, error }. */
 async function verifyStaff(store, matricule, code) {
   const mat = normMat(matricule);
-  const all = (await store.get(STAFF_KEY, { type: "json" })) || {};
   const site = await store.get(KEY, { type: "json" });
   if (!site || !findMember(site.data, mat)) return { ok: false, status: 404, error: "unknown_member" };
-  const rec = all[mat];
+  const all = (await store.get(ACCOUNTS_KEY, { type: "json" })) || {};
+  let rec = all[mat];
+  if (!rec) {
+    const legacy = (await store.get(STAFF_KEY, { type: "json" })) || {};
+    if (legacy[mat]) { rec = { ...legacy[mat] }; all[mat] = rec; }
+  }
+  if (!rec) return { ok: false, status: 404, error: "no_account" };
   const now = Date.now();
-  if (!rec) return { ok: false, status: 404, error: "no_access_code" };
   if (rec.lockUntil && rec.lockUntil > now) return { ok: false, status: 423, error: "locked" };
   if (!plausibleCode(code) || !checkHash(String(code), rec)) {
     rec.attempts = (rec.attempts || 0) + 1;
     let remaining = MAX_ATTEMPTS - rec.attempts;
     if (rec.attempts >= MAX_ATTEMPTS) { rec.attempts = 0; rec.lockUntil = now + LOCK_MS; remaining = 0; }
     all[mat] = rec;
-    await store.setJSON(STAFF_KEY, all);
+    await store.setJSON(ACCOUNTS_KEY, all);
     return { ok: false, status: 401, error: "bad_code", remaining };
   }
   rec.attempts = 0; rec.lockUntil = 0; all[mat] = rec;
-  await store.setJSON(STAFF_KEY, all);
+  await store.setJSON(ACCOUNTS_KEY, all);
   return { ok: true, member: findMember(site.data, mat) };
 }
-
+function memberKind(p) {
+  if (isDoctorRole(p) && isPrincipalRole(p)) return "principal";
+  if (isDoctorRole(p)) return "doctor";
+  if (isSecretaryRole(p)) return "secretary";
+  return "other";
+}
 
 // ── Patientes et rendez-vous en ligne ──
 const isDoctorRole = (p) => /docteur|médecin|medecin|gynéc|gynec|sage/i.test(p.role || "") || /^dr\.?\s/i.test(p.name || "");
@@ -207,12 +240,102 @@ export default async (req) => {
       if (r.invalid) return json({ error: "invalid_json" }, 400);
       const mat = normMat(r.body.matricule), code = String(r.body.code || "");
       if (!mat) return json({ error: "invalid_matricule" }, 400);
-      if (!validCode(code)) return json({ error: "invalid_code", message: "Le code doit contenir au moins 6 caractères, avec des lettres et des chiffres." }, 400);
+      if (!validCode(code)) return json({ error: "invalid_code", message: "Le mot de passe doit contenir au moins 6 caractères, avec des lettres et des chiffres." }, 400);
       const site = await store.get(KEY, { type: "json" });
       if (!site || !findMember(site.data, mat)) return json({ error: "unknown_member" }, 404);
-      const all = (await store.get(STAFF_KEY, { type: "json" })) || {};
-      all[mat] = { ...makeHash(code), attempts: 0, lockUntil: 0, updatedAt: new Date().toISOString() };
-      await store.setJSON(STAFF_KEY, all);
+      const all = (await store.get(ACCOUNTS_KEY, { type: "json" })) || {};
+      all[mat] = { ...makeHash(code), pwdEnc: encPwd(code), attempts: 0, lockUntil: 0, updatedAt: new Date().toISOString() };
+      await store.setJSON(ACCOUNTS_KEY, all);
+      return json({ ok: true });
+    }
+
+    // ── Mot de passe d'un membre (administrateur uniquement) ──
+    if (path.endsWith("/staff-reveal")) {
+      if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      if (!(await isValidPassword(store, bearer(req)))) return json({ error: "unauthorized" }, 401);
+      const r = await readBody(req);
+      if (r.invalid) return json({ error: "invalid_json" }, 400);
+      const mat = normMat(r.body.matricule);
+      const all = (await store.get(ACCOUNTS_KEY, { type: "json" })) || {};
+      const rec = all[mat];
+      if (!rec) return json({ error: "no_account" }, 404);
+      const pwd = decPwd(rec.pwdEnc);
+      if (!pwd) return json({ error: "not_recoverable" }, 404);
+      return json({ ok: true, password: pwd });
+    }
+
+    // ── Vérifier un matricule (public) : fiche trouvée ? compte déjà créé ? catégorie ──
+    if (path.endsWith("/staff-check")) {
+      if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      const r = await readBody(req);
+      if (r.invalid) return json({ error: "invalid_json" }, 400);
+      const mat = normMat(r.body.matricule);
+      const site = await store.get(KEY, { type: "json" });
+      const m = site && findMember(site.data, mat);
+      if (!m) return json({ found: false });
+      const all = (await store.get(ACCOUNTS_KEY, { type: "json" })) || {};
+      const legacy = (await store.get(STAFF_KEY, { type: "json" })) || {};
+      return json({ found: true, kind: memberKind(m), name: m.name, registered: !!(all[mat] || legacy[mat]) });
+    }
+
+    // ── Inscription du personnel : matricule enregistré par l'administrateur + mot de passe ──
+    if (path.endsWith("/staff-register")) {
+      if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      const r = await readBody(req);
+      if (r.invalid) return json({ error: "invalid_json" }, 400);
+      const mat = normMat(r.body.matricule), pwd = String(r.body.password || "");
+      const site = await store.get(KEY, { type: "json" });
+      if (!site || !findMember(site.data, mat)) return json({ error: "unknown_member" }, 404);
+      const all = (await store.get(ACCOUNTS_KEY, { type: "json" })) || {};
+      const legacy = (await store.get(STAFF_KEY, { type: "json" })) || {};
+      if (all[mat] || legacy[mat]) return json({ error: "already_registered" }, 409);
+      if (!validCode(pwd)) return json({ error: "invalid_code", message: "Le mot de passe doit contenir au moins 6 caractères, avec des lettres et des chiffres." }, 400);
+      all[mat] = { ...makeHash(pwd), pwdEnc: encPwd(pwd), attempts: 0, lockUntil: 0, createdAt: new Date().toISOString() };
+      await store.setJSON(ACCOUNTS_KEY, all);
+      return json({ ok: true });
+    }
+
+    // ── Demande de modification de fiche (soumise à l'administrateur) ──
+    if (path.endsWith("/staff-profile-request")) {
+      if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      const r = await readBody(req);
+      if (r.invalid) return json({ error: "invalid_json" }, 400);
+      const auth = await verifyStaff(store, r.body.matricule, r.body.code);
+      if (!auth.ok) return json({ error: auth.error, remaining: auth.remaining }, auth.status);
+      const changes = r.body.changes || {};
+      const clean = {};
+      for (const k of Object.keys(changes)) {
+        if (!STAFF_EDITABLE.includes(k)) return json({ error: "forbidden_field", field: k }, 400);
+        if (typeof changes[k] !== "string" || changes[k].length > 2000) return json({ error: "invalid_data", field: k }, 400);
+        clean[k] = changes[k];
+      }
+      if (!Object.keys(clean).length) return json({ error: "no_change" }, 400);
+      const list = (await store.get(PROFILE_REQ_KEY, { type: "json" })) || [];
+      list.unshift({ id: randomBytes(6).toString("hex"), matricule: normMat(r.body.matricule), name: auth.member.name || "", changes: clean, createdAt: new Date().toISOString(), status: "pending" });
+      await store.setJSON(PROFILE_REQ_KEY, list.slice(0, 300));
+      return json({ ok: true });
+    }
+    if (path.endsWith("/staff-profile-requests")) {
+      if (req.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+      if (!(await isValidPassword(store, bearer(req)))) return json({ error: "unauthorized" }, 401);
+      return json({ requests: (await store.get(PROFILE_REQ_KEY, { type: "json" })) || [] });
+    }
+    if (path.endsWith("/staff-profile-decide")) {
+      if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      if (!(await isValidPassword(store, bearer(req)))) return json({ error: "unauthorized" }, 401);
+      const r = await readBody(req);
+      if (r.invalid) return json({ error: "invalid_json" }, 400);
+      const list = (await store.get(PROFILE_REQ_KEY, { type: "json" })) || [];
+      const req1 = list.find((x) => x.id === r.body.id);
+      if (!req1) return json({ error: "unknown_request" }, 404);
+      if (r.body.decision === "approve") {
+        const site = await store.get(KEY, { type: "json" });
+        const m = site && findMember(site.data, req1.matricule);
+        if (!m) return json({ error: "unknown_member" }, 404);
+        Object.assign(m, req1.changes);
+        await store.setJSON(KEY, { data: site.data, updatedAt: new Date().toISOString() });
+      }
+      await store.setJSON(PROFILE_REQ_KEY, list.filter((x) => x.id !== req1.id));
       return json({ ok: true });
     }
 
@@ -224,7 +347,7 @@ export default async (req) => {
       if (r.invalid) return json({ error: "invalid_json" }, 400);
       const auth = await verifyStaff(store, r.body.matricule, r.body.code);
       if (!auth.ok) return json({ error: auth.error, remaining: auth.remaining }, auth.status);
-      return json({ ok: true, member: visibleFields(auth.member) });
+      return json({ ok: true, kind: memberKind(auth.member), member: visibleFields(auth.member) });
     }
 
     // ── Signalement d'une erreur par le membre ──
@@ -415,7 +538,7 @@ export default async (req) => {
       const action = String(b.action || "");
 
       if (action === "orient") {
-        if (!isPrincipalOrAdmin) return json({ error: "forbidden" }, 403);
+        if (!(isPrincipalOrAdmin || mine)) return json({ error: "forbidden" }, 403);
         const site = acc.site || (await store.get(KEY, { type: "json" }));
         const target = allMembers(site).find((p) => normMat(p.matricule) === normMat(b.doctor) && isDoctorRole(p));
         if (!target) return json({ error: "unknown_doctor" }, 400);
@@ -428,10 +551,10 @@ export default async (req) => {
         const date = b.date, time = b.time;
         if (!dateOk(date) || !timeOk(time)) return json({ error: "invalid_date" }, 400);
         if (slotTaken(appts, date, time, a.id)) return json({ error: "slot_taken" }, 409);
-        Object.assign(a, { date, time, modified: now, modifiedBy: acc.role === "secretary" ? "secrétariat" : who });
+        Object.assign(a, { date, time, modified: now, modifiedBy: acc.role === "secretary" ? "secrétariat" : who, reported: true, reportedAt: now });
         if (mine || isPrincipalOrAdmin) Object.assign(a, { status: "Validé", validatedBy: who, validatedAt: now });
       } else if (action === "cancel") {
-        if (!isPrincipalOrAdmin) return json({ error: "forbidden" }, 403);
+        if (!(isPrincipalOrAdmin || mine)) return json({ error: "forbidden" }, 403);
         Object.assign(a, { status: STATUS_CANCELLED, modified: now, modifiedBy: who });
       } else {
         return json({ error: "unknown_action" }, 400);

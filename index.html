@@ -1137,6 +1137,13 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
 /* ── L'attribut hidden doit toujours cacher l'élément (même sur un bouton .btn) ── */
 [hidden]{display:none!important}
 
+/* ── Titre d'accueil sur une seule ligne (ordinateur) ── */
+@media(min-width:900px){.hero h1#heroTitle{white-space:nowrap}}
+/* ── Accueil : texte sur toute la largeur, sans cadre à gauche ── */
+.hero-grid{grid-template-columns:1fr!important}
+.hero-grid>div:first-child{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;max-width:none!important;width:100%}
+.hero-grid .lead{max-width:none!important}
+.hero-grid>.hero-photo{max-width:none!important}
 /* ── Deux grands cadres après l'en-tête ── */
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:1200px;margin:18px auto 0;padding:0 clamp(16px,4vw,48px)}
 .duo-left,.duo-right{position:relative;height:340px;border-radius:22px;overflow:hidden;box-shadow:var(--shadow-lg);background:linear-gradient(135deg,#e6f7f5,#c9f5ee)}
@@ -1354,7 +1361,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
     </div>
 
     <div class="hero-photo reveal"><div class="hp-frame" id="hpFrame"><div class="hp-ph"><span>🏥</span><strong>Photo de la clinique</strong><small>À ajouter depuis l'administration</small></div></div>
-    <button type="button" class="hero-rdv-btn" id="rdvViewHero"><span class="hr-ico">📋</span><span class="hr-txt"><strong>Rendez-vous — médecins</strong><small>Accès réservé au personnel médical</small></span><span class="hr-arrow">→</span></button></div>
+    <button type="button" class="hero-rdv-btn" id="rdvViewHero"><span class="hr-ico">👥</span><span class="hr-txt"><strong>Espace personnel</strong><small>Accès réservé au personnel</small></span><span class="hr-arrow">→</span></button></div>
   </div>
 </section>
 
@@ -1828,6 +1835,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
             <div class="admin-field"><label>Matricule</label><input id="id-matricule" /></div>
             <div class="admin-field"><label>Nom et prénoms</label><input id="id-nom" /></div>
             <div class="admin-field"><label>Sexe</label><select id="id-sexe"><option value="">—</option><option>Féminin</option><option>Masculin</option></select></div>
+            <div class="admin-field"><label>Catégorie</label><select id="id-cat"><option value="">— (fonction libre)</option><option value="principal">Médecin principal</option><option value="secondary">Médecin secondaire</option><option value="secretary">Secrétaire</option><option value="other">Autre membre du personnel</option></select></div>
             <div class="admin-field"><label>Fonction</label><input id="id-fonction" /></div>
             <div class="admin-field"><label>Service</label><select id="id-svc"></select></div>
             <div class="admin-field"><label>Qualification / diplôme</label><input id="id-diplome" /></div>
@@ -1841,9 +1849,8 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
           </div>
           <div class="admin-field"><label>Missions / description</label><textarea id="id-desc"></textarea></div>
           <div class="admin-field"><label for="id-group">Groupe WhatsApp du personnel : lien d'invitation</label><input id="id-group" placeholder="https://chat.whatsapp.com/..." autocomplete="off" /><small class="admin-hint">Créez le groupe dans WhatsApp sur votre téléphone, puis collez ici son lien d'invitation. Les membres y accèdent depuis leur espace.</small></div>
-          <div class="admin-field"><label for="id-code">Mot de passe du personnel</label><div class="pa-row"><input id="id-code" type="password" autocomplete="new-password" placeholder="6 caractères min., lettres et chiffres" /><button class="btn outline small" id="idSetCode" type="button">Définir le code</button></div><small class="admin-hint">Au moins 6 caractères, avec des lettres et des chiffres. Le membre utilise ce code avec son matricule dans l'Espace personnel. Enregistrez d'abord la fiche et publiez-la.</small></div>
-          <div class="admin-field"><label>Codes d'accès du personnel</label><div class="pa-row"><button class="btn outline small" id="staffCodesCheck" type="button">Vérifier les codes</button></div><div id="staffCodesList"></div></div>
-          <div class="admin-field"><label>Demandes de modification du personnel</label><div class="pa-row"><button class="btn outline small" id="profReqRefresh" type="button">Actualiser les demandes</button></div><div id="profReqList"></div></div>
+          <div class="admin-field"><label>Liste du personnel</label><div class="pa-row"><button class="btn outline small" id="staffCodesCheck" type="button">👥 Afficher la liste du personnel</button></div><div id="staffCodesList"></div></div>
+          <div class="admin-field"><label>Demandes de modification du personnel</label><div class="pa-row"><button class="btn outline small" id="profReqRefresh" type="button">📝 Afficher les demandes de modification</button></div><div id="profReqList"></div></div>
           <div class="admin-field"><label>Signalements du personnel</label><div class="pa-row"><button class="btn outline small" id="staffReportsRefresh" type="button">Actualiser la liste</button></div><div id="staffReportsList"></div></div>
           <div class="id-actions">
             <button class="btn primary small" id="idSave" type="button">Enregistrer la fiche</button>
@@ -2265,14 +2272,14 @@ const DEFAULT_DATA = {
     hours: '🕐 Accueil 8h – 19h · Sam. 9h – 13h'
   },
   announce: [
-    { tag: 'Nouveau', text: 'Téléconsultation gynécologique 24/7 ouverte à toutes les patientes' },
+    { tag: 'Nouveau', text: '👥 Espace personnel — accès réservé au personnel' },
     { tag: 'Prévention', text: 'Dépistage du cancer du col de l\'utérus — sans rendez-vous' },
     { tag: 'Événement', text: 'Portes ouvertes de la clinique le 12 juin, de 10h à 17h' },
     { tag: 'Qualité', text: 'Certification HAS renouvelée pour 4 ans — merci à nos équipes' }
   ],
   hero: {
     eyebrow: 'Clinique de Gynécologie & Soins Divers · Paris 12ᵉ',
-    title: 'Votre santé intime,<br/>à portée de <em>visio</em>.',
+    title: 'Votre santé intime, à portée de <em>visio</em>.',
     lead: "Hope Road Hospital réunit une clinique de gynécologie et de soins divers, et une plateforme de téléconsultation sécurisée. Consultez votre gynécologue, échangez avec l'équipe soignante ou participez aux réunions de service — depuis chez vous, en quelques clics.",
     stats: [
       { n: '0', s: '', l: 'Téléconsultations', src: 'rdvVisio' },
@@ -4165,6 +4172,10 @@ var duoIdx = 0, duoTimer = null;
 function renderDuo(){
   const photos = (DATA.gallery || []).map(g => g.photo).filter(Boolean);
   const left = $('duoLeft'), right = $('duoRight');
+  $('hpFrame').hidden = !DATA.heroPhoto;
+  $('duo').hidden = !photos.length && !DATA.heroPhoto;
+  right.hidden = !DATA.heroPhoto;
+  left.hidden = !photos.length;
   if (DATA.heroPhoto){ right.style.backgroundImage = 'url(' + JSON.stringify(DATA.heroPhoto) + ')'; right.style.backgroundSize = 'cover'; right.style.backgroundPosition = 'center'; $('duoRightPh').hidden = true; }
   else { right.style.backgroundImage = ''; $('duoRightPh').hidden = false; }
   left.innerHTML = '';
@@ -4437,16 +4448,20 @@ async function loadProfileReqs(){
       const r = await fetch(`${CLOUD_CONFIG.BASE_URL}/staff-profile-decide`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ id: q.id, decision }) }).catch(() => null);
       if (!r || !r.ok){ toast('Action impossible. Réessayez.'); return; }
       if (decision === 'approve'){
-        for (const svc of (DATA.personnel.services || [])) for (const p of (svc.staff || [])) {
-          if (String(p.matricule || '').toUpperCase() === q.matricule) Object.assign(p, q.changes);
+        for (const D of [DATA, adminDraft]) {
+          if (!D || !D.personnel) continue;
+          for (const svc of (D.personnel.services || [])) for (const p of (svc.staff || [])) {
+            if (String(p.matricule || '').toUpperCase() === q.matricule) Object.assign(p, q.changes);
+          }
         }
         try { saveLocalData(DATA); } catch(e){}
         renderSite();
+        if (adminDraft) renderIdentite();
         toast('Modification validée et publiée ✅');
       } else toast('Demande refusée.');
       loadProfileReqs();
     };
-    const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn primary small'; ok.textContent = '✔ Valider la modification';
+    const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn primary small'; ok.textContent = '✔ Enregistrer les modifications';
     ok.addEventListener('click', () => decide('approve'));
     const no = document.createElement('button'); no.type = 'button'; no.className = 'btn outline small'; no.textContent = 'Refuser';
     no.addEventListener('click', () => decide('reject'));
@@ -4455,53 +4470,46 @@ async function loadProfileReqs(){
   });
 }
 $('profReqRefresh').addEventListener('click', loadProfileReqs);
-/* Le mot de passe défini par le membre apparaît automatiquement quand l'administrateur choisit son matricule */
-$('id-matricule').addEventListener('change', async () => {
-  const mat = $('id-matricule').value.trim(), token = getSyncToken(false);
-  if (!mat || !token) return;
-  const r = await apiPost('staff-reveal', { matricule: mat }, token);
-  $('id-code').value = (r.status === 200 && r.data.password) ? r.data.password : '';
-});
-$('id-group').addEventListener('input', e => { adminDraft.staffGroup = e.target.value.trim(); markUnsaved(true); });
-
-$('staffCodesCheck').addEventListener('click', async () => {
+function randomPassword(){
+  const L = 'abcdefghjkmnpqrstuvwxyz', D = '23456789', A = L + D;
+  const r = crypto.getRandomValues(new Uint32Array(8));
+  const chars = [L[r[0] % L.length], D[r[1] % D.length]];
+  for (let i = 2; i < 8; i++) chars.push(A[r[i] % A.length]);
+  for (let i = chars.length - 1; i > 0; i--){ const j = r[i] % (i + 1); [chars[i], chars[j]] = [chars[j], chars[i]]; }
+  return chars.join('');
+}
+async function loadStaffList(){
   const token = getSyncToken(true); if (!token) return;
-  const box = $('staffCodesList'); box.innerHTML = '<small>Vérification…</small>';
+  const box = $('staffCodesList'); box.innerHTML = '<small>Chargement…</small>';
   let res = null;
   try { res = await fetch(`${CLOUD_CONFIG.BASE_URL}/staff-codes`, { headers: { 'Authorization': 'Bearer ' + token } }); } catch(e){}
-  if (!res || !res.ok){
-    if (res && res.status === 401) forgetSyncToken();
-    box.innerHTML = '<small>Impossible de charger la liste (mot de passe administrateur ou fonction serveur non à jour).</small>'; return;
-  }
+  if (!res || !res.ok){ if (res && res.status === 401) forgetSyncToken(); box.innerHTML = '<small>Impossible de charger la liste.</small>'; return; }
   const members = (await res.json()).members || [];
   box.innerHTML = '';
-  if (!members.length){ box.innerHTML = '<small>Aucun membre n\'a de matricule publié. Renseignez le matricule dans Identité, puis cliquez sur Enregistrer & Synchroniser.</small>'; return; }
+  if (!members.length){ box.innerHTML = '<small>Aucun membre publié. Renseignez le matricule dans Identité, puis cliquez sur Enregistrer & Synchroniser.</small>'; return; }
   members.forEach(m => {
-    const d = document.createElement('div'); d.className = 'admin-item';
-    d.textContent = (m.hasCode ? '✅ ' : '❌ Aucun code — ') + (m.name || '—') + ' (' + m.matricule + ')';
-    box.appendChild(d);
+    const row = document.createElement('div'); row.className = 'admin-item';
+    const label = document.createElement('span');
+    label.textContent = (m.hasCode ? '✅ Inscrit — ' : '❌ Pas encore inscrit — ') + (m.name || '—') + ' (' + m.matricule + ')';
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn outline small'; btn.textContent = '🔑 Nouveau mot de passe';
+    const out = document.createElement('div'); out.className = 'sp-msg';
+    btn.addEventListener('click', async () => {
+      if (!confirm('Générer un nouveau mot de passe pour ' + (m.name || m.matricule) + ' ?')) return;
+      const pwd = randomPassword();
+      const r = await fetch(`${CLOUD_CONFIG.BASE_URL}/staff-code`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ matricule: m.matricule, code: pwd }) }).catch(() => null);
+      if (r && r.ok){ out.innerHTML = 'Nouveau mot de passe provisoire : <b>' + escapeHtml(pwd) + '</b>. Remettez-le à la personne ; elle se connecte ensuite avec son matricule.'; toast('Nouveau mot de passe défini ✅'); }
+      else toast('Impossible de définir le mot de passe.');
+    });
+    row.append(label, document.createTextNode(' '), btn, out);
+    box.appendChild(row);
   });
-});
+}
+$('staffCodesCheck').addEventListener('click', loadStaffList);
+/* Le mot de passe défini par le membre apparaît automatiquement quand l'administrateur choisit son matricule */
+$('id-group').addEventListener('input', e => { adminDraft.staffGroup = e.target.value.trim(); markUnsaved(true); });
+
 
 /* Définir le code d'accès personnel d'un membre (administrateur). */
-$('idSetCode').addEventListener('click', async () => {
-  const mat = $('id-matricule').value.trim(), code = $('id-code').value.trim();
-  if (!mat){ toast('Saisissez le matricule du membre.'); return; }
-  if (!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{6,32}$/.test(code)){ toast('Le code doit contenir au moins 6 caractères, avec des lettres et des chiffres (sans espace).'); return; }
-  const token = getSyncToken(true);
-  if (!token) return;
-  let res = null;
-  try {
-    res = await fetch(`${CLOUD_CONFIG.BASE_URL}/staff-code`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-      body: JSON.stringify({ matricule: mat, code })
-    });
-  } catch(e){ res = null; }
-  if (res && res.ok){ $('id-code').value = ''; toast('Code d\'accès personnel défini ✅'); }
-  else if (res && res.status === 401){ forgetSyncToken(); toast('Mot de passe administrateur incorrect.'); }
-  else if (res && res.status === 404) toast('Ce matricule n\'est pas encore publié : cliquez d\'abord sur « Enregistrer & Synchroniser ».');
-  else toast('Impossible de définir le code (serveur indisponible).');
-});
 
 function handleInviteLink(){ const qs = new URLSearchParams(location.search), q = qs.get('salle'), qm = qs.get('m');
   if (qm && SCENARIOS[qm]) accMode = qm;
@@ -5617,6 +5625,10 @@ function renderIdentite(){
   fillSvc($('id-svc'), false); fillSvc($('id-filter'), true);
   idLoadForm(); idRenderTables();
 }
+const CAT_LABEL = { principal: 'Médecin principal', secondary: 'Médecin secondaire', secretary: 'Secrétaire', other: 'Autre membre du personnel' };
+function catOf(role){ role = role || ''; if (/principal/i.test(role)) return 'principal'; if (/secrétaire|secretaire/i.test(role)) return 'secretary'; if (/docteur|médecin|medecin|gynéc|gynec|sage|^dr/i.test(role)) return 'secondary'; return role ? 'other' : ''; }
+function fonctionOf(role){ return String(role || '').replace(/^(Médecin principal|Médecin secondaire|Secrétaire|Autre membre du personnel)\s*(·|—)?\s*/, ''); }
+function roleFrom(cat, fonction){ if (!cat) return fonction; if (cat === 'other') return fonction || CAT_LABEL.other; return fonction ? CAT_LABEL[cat] + ' · ' + fonction : CAT_LABEL[cat]; }
 function idLoadForm(){
   const v = $('id-select').value, isNew = v === 'new', svcs = idSvcs();
   let p = {};
@@ -5626,7 +5638,7 @@ function idLoadForm(){
     $('id-svc').value = String(s);
   }
   $('id-svc').disabled = !isNew;
-  $('id-nom').value = p.name || ''; $('id-fonction').value = p.role || ''; $('id-desc').value = p.desc || '';
+  $('id-nom').value = p.name || ''; $('id-cat').value = catOf(p.role); $('id-fonction').value = fonctionOf(p.role); $('id-desc').value = p.desc || '';
   Object.keys(ID_KEYS).forEach(k => { $('id-' + k).value = p[ID_KEYS[k]] || (k === 'statut' ? 'En poste' : ''); });
   if (isNew) $('id-matricule').value = 'AGT-' + String(idRows().length + 1).padStart(3, '0');
   idPhoto = isNew ? '' : (p.photo || '');
@@ -5649,7 +5661,7 @@ function idSave(){
     [si, pi] = sel.split('|').map(Number);
     p = svcs[si].staff[pi];
   }
-  p.name = name; p.role = $('id-fonction').value.trim(); p.desc = $('id-desc').value.trim(); p.photo = idPhoto;
+  p.name = name; p.role = roleFrom($('id-cat').value, $('id-fonction').value.trim()); p.desc = $('id-desc').value.trim(); p.photo = idPhoto;
   Object.keys(ID_KEYS).forEach(k => { p[ID_KEYS[k]] = $('id-' + k).value.trim(); });
   idSelKey = si + '|' + pi;
   markUnsaved(true); renderIdentite();

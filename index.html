@@ -1137,6 +1137,43 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
 /* ── L'attribut hidden doit toujours cacher l'élément (même sur un bouton .btn) ── */
 [hidden]{display:none!important}
 
+/* ── Deux grands cadres après l'en-tête ── */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:1200px;margin:18px auto 0;padding:0 clamp(16px,4vw,48px)}
+.duo-left,.duo-right{position:relative;height:340px;border-radius:22px;overflow:hidden;box-shadow:var(--shadow-lg);background:linear-gradient(135deg,#e6f7f5,#c9f5ee)}
+.duo-right{background-color:#e6f7f5}
+.duo-slide{position:absolute;inset:0;background:center/cover no-repeat;transition:transform .8s cubic-bezier(.22,.61,.36,1);cursor:zoom-in}
+.duo-ph{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;font-size:3rem;color:#000;font-weight:700;font-size:1rem}
+.duo-ph{font-size:3rem;font-weight:400}
+@media(max-width:880px){.duo{grid-template-columns:1fr}.duo-left,.duo-right{height:240px}}
+/* ── Aurore : photos à l'échelle, cliquables ── */
+.bb-photo{aspect-ratio:4/3!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;background-color:#fff!important;cursor:zoom-in}
+/* ── Portail : défilement vertical pour que tous les champs soient visibles ── */
+#staffPortal .acc-box{max-height:92vh;overflow-y:auto;padding-right:14px}
+.sp-join{background:#f1faf9;border:1px solid #cfe3e0;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.sp-join label{display:block;font-weight:700;color:#000;margin-bottom:8px;font-size:.9rem}
+.sp-join input{min-width:220px}
+/* ── Portail du personnel ── */
+.sp-wide{max-width:900px;width:96vw;max-height:92vh;overflow:auto}
+.sp-kinds{background:linear-gradient(135deg,#ccfbf1,#67e8f9 60%,#22d3ee);border-radius:16px;padding:16px 18px;margin-bottom:14px;box-shadow:0 8px 22px rgba(10,60,56,.12)}
+.sp-title{margin:0 0 10px;color:#000;font-size:1.1rem}
+.sp-kind-row{display:flex;gap:10px;flex-wrap:wrap}
+.sp-kind{flex:1;min-width:160px;border:1.5px solid #0f9f93;background:#fff;color:#000;border-radius:12px;padding:9px 12px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(15,159,147,.18)}
+.sp-kind.on{background:linear-gradient(90deg,#0a5f59,#0f9f93);color:#fff}
+.sp-explain{margin:10px 0 0;color:#000;font-size:.88rem}
+.sp-blue{background:linear-gradient(135deg,#e0f2fe,#7dd3fc);border-radius:16px;padding:16px 18px;margin-bottom:12px;box-shadow:0 8px 22px rgba(2,132,199,.15)}
+.sp-card .f-field label{color:#000;font-weight:700}
+.sp-msg{margin-top:10px;font-size:.9rem;color:#000;min-height:1.2em}
+.sp-msg.warn{color:#7c2d12;font-weight:700}
+.sp-msg.ok{color:#065f46;font-weight:700}
+.sp-tabs{display:flex;gap:6px;background:#e8f6f4;padding:4px;border-radius:12px;flex-wrap:wrap}
+.sp-tab{border:0;background:transparent;padding:7px 14px;border-radius:9px;font-weight:700;cursor:pointer;color:#000}
+.sp-tab.on{background:linear-gradient(90deg,#0a5f59,#0f9f93);color:#fff}
+.sp-ro-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.sp-ro{background:#f1faf9;border:1px solid #cfe3e0;border-radius:12px;padding:10px 12px}
+.sp-ro span{display:block;font-size:.75rem;color:#000;font-weight:700}
+.sp-ro b{color:#000;font-size:.95rem}
+.sp-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:880px){.sp-ro-grid,.sp-info-grid{grid-template-columns:1fr}}
 /* ── Page des rendez-vous (cartes) ── */
 .rs-wide{max-width:1100px;width:96vw;max-height:92vh;overflow:auto}
 .rs-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -1244,6 +1281,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
       </div>
       <div class="topbar-right">
         <a href="#contact">Nous contacter</a>
+        <a href="#" id="navVisio">🎥 Visio du personnel</a>
         <a href="#visio">Téléconsultation</a>
       </div>
     </div>
@@ -1267,6 +1305,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
         <a href="#accueil">Accueil</a>
         <a href="#motdocteur">Mot du Docteur</a>
         <a href="#personnel">Personnel</a>
+        <a href="#" class="nav-visio-link">🎥 Visio du personnel</a>
         <a href="#alaune">À la Une</a>
         <a href="#actualites">Actualités</a>
         <a href="#agenda">Agenda</a>
@@ -1301,6 +1340,10 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
 <main>
 
 <!-- ══════════ HERO ══════════ -->
+<section class="duo" id="duo" aria-label="Photos de la clinique">
+  <div class="duo-left" id="duoLeft"><div class="duo-ph">🏥<br>Photos de la clinique</div></div>
+  <div class="duo-right" id="duoRight"><div class="duo-ph" id="duoRightPh">🏥<br>Photo de la clinique</div></div>
+</section>
 <section class="hero" id="accueil">
   <div class="wrap hero-grid">
     <div class="reveal">
@@ -1797,8 +1840,10 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
             <div class="admin-field"><label>E-mail</label><input id="id-email" /></div>
           </div>
           <div class="admin-field"><label>Missions / description</label><textarea id="id-desc"></textarea></div>
-          <div class="admin-field"><label for="id-code">Code d'accès personnel</label><div class="pa-row"><input id="id-code" type="password" autocomplete="new-password" placeholder="6 caractères min., lettres et chiffres" /><button class="btn outline small" id="idSetCode" type="button">Définir le code</button></div><small class="admin-hint">Au moins 6 caractères, avec des lettres et des chiffres. Le membre utilise ce code avec son matricule dans l'Espace personnel. Enregistrez d'abord la fiche et publiez-la.</small></div>
+          <div class="admin-field"><label for="id-group">Groupe WhatsApp du personnel : lien d'invitation</label><input id="id-group" placeholder="https://chat.whatsapp.com/..." autocomplete="off" /><small class="admin-hint">Créez le groupe dans WhatsApp sur votre téléphone, puis collez ici son lien d'invitation. Les membres y accèdent depuis leur espace.</small></div>
+          <div class="admin-field"><label for="id-code">Mot de passe du personnel</label><div class="pa-row"><input id="id-code" type="password" autocomplete="new-password" placeholder="6 caractères min., lettres et chiffres" /><button class="btn outline small" id="idSetCode" type="button">Définir le code</button></div><small class="admin-hint">Au moins 6 caractères, avec des lettres et des chiffres. Le membre utilise ce code avec son matricule dans l'Espace personnel. Enregistrez d'abord la fiche et publiez-la.</small></div>
           <div class="admin-field"><label>Codes d'accès du personnel</label><div class="pa-row"><button class="btn outline small" id="staffCodesCheck" type="button">Vérifier les codes</button></div><div id="staffCodesList"></div></div>
+          <div class="admin-field"><label>Demandes de modification du personnel</label><div class="pa-row"><button class="btn outline small" id="profReqRefresh" type="button">Actualiser les demandes</button></div><div id="profReqList"></div></div>
           <div class="admin-field"><label>Signalements du personnel</label><div class="pa-row"><button class="btn outline small" id="staffReportsRefresh" type="button">Actualiser la liste</button></div><div id="staffReportsList"></div></div>
           <div class="id-actions">
             <button class="btn primary small" id="idSave" type="button">Enregistrer la fiche</button>
@@ -2035,41 +2080,93 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
     <p class="admin-hint">Les informations sont actualisées automatiquement toutes les 30 secondes.</p>
   </div>
 </div></div>
-<div class="acc-modal" id="rdvStaffModal" role="dialog" aria-modal="true" aria-label="Rendez-vous"><div class="acc-box rs-wide">
-  <button type="button" class="acc-x" id="rsClose" aria-label="Fermer">✕</button>
-  <div id="rsLogin">
-    <h3>Rendez-vous — personnel médical</h3>
-    <p class="admin-sub">Connexion avec votre matricule et votre code d'accès personnel.</p>
-    <div class="f-field"><label for="rsMat">Matricule</label><input id="rsMat" autocomplete="off" /></div>
-    <div class="f-field"><label for="rsCode">Code d'accès personnel</label><input id="rsCode" type="password" autocomplete="off" /></div>
-    <button type="button" class="btn primary" id="rsLoginBtn" style="width:100%">Se connecter</button>
+<div class="acc-modal" id="staffPortal" role="dialog" aria-modal="true" aria-label="Espace personnel"><div class="acc-box sp-wide">
+  <button type="button" class="acc-x" id="spClose" aria-label="Fermer">✕</button>
+  <div id="spEntry">
+    <div class="sp-kinds">
+      <h3 class="sp-title">👥 Espace personnel</h3>
+      <div class="sp-kind-row">
+        <button type="button" class="sp-kind" data-kind="principal">🩺 Docteur</button>
+        <button type="button" class="sp-kind" data-kind="doctor">👨‍⚕️ Autre docteur</button>
+        <button type="button" class="sp-kind" data-kind="other">👥 Personnel</button>
+      </div>
+      <p class="sp-explain">Choisissez votre catégorie : les champs d'inscription se déverrouillent. Le matricule est celui enregistré par l'administrateur dans Identification. Une fois inscrit(e), utilisez simplement la connexion.</p>
+    </div>
+    <div id="spRegCard" class="sp-blue sp-card">
+      <div class="f-field"><label for="spRegMat">🆔 Matricule</label><input id="spRegMat" autocomplete="off" disabled /></div>
+      <div class="f-field"><label for="spRegPwd">🔒 Mot de passe</label><input id="spRegPwd" type="password" autocomplete="new-password" disabled /></div>
+      <div class="f-field"><label for="spRegPwd2">🔒 Confirmer le mot de passe</label><input id="spRegPwd2" type="password" autocomplete="new-password" disabled /></div>
+      <button type="button" class="btn primary" id="spRegBtn" disabled>📝 S'inscrire</button>
+      <div id="spRegMsg" class="sp-msg" role="status"></div>
+    </div>
+    <div id="spLogCard" class="sp-blue sp-card" hidden>
+      <div class="f-field"><label for="spLogMat">🆔 Matricule</label><input id="spLogMat" autocomplete="username" /></div>
+      <div class="f-field"><label for="spLogPwd">🔑 Mot de passe</label><input id="spLogPwd" type="password" autocomplete="current-password" /></div>
+      <button type="button" class="btn primary" id="spLogBtn">🔓 Connexion</button>
+      <div id="spLogMsg" class="sp-msg" role="status"></div>
+    </div>
   </div>
-  <div id="rsView" hidden>
+  <div id="spApp" hidden>
     <div class="rs-top">
       <button class="btn outline small" id="rsBackAdmin" type="button" hidden>← Retour à l'administration</button>
+      <div class="sp-tabs">
+        <button type="button" class="sp-tab" data-tab="rdv" id="spTabRdv">🗓️ Rendez-vous</button>
+        <button type="button" class="sp-tab" data-tab="info" id="spTabInfo">👤 Mes informations</button>
+        <button type="button" class="sp-tab" data-tab="visio" id="spTabVisio">🎥 Visioconférence</button>
+      </div>
+      <a class="btn outline small" id="spGroupBtn" target="_blank" rel="noopener" hidden>💬 Groupe WhatsApp</a>
+      <button class="btn outline small" id="spLogout" type="button">Se déconnecter</button>
+    </div>
+    <div id="spPaneRdv">
       <div class="rs-tabs">
         <button type="button" class="rs-tab on" id="rsTabR">🗓️ Rendez-vous</button>
         <button type="button" class="rs-tab" id="rsTabP" hidden>👥 Patients</button>
       </div>
-    </div>
-    <div id="rsPaneR">
-      <div class="rs-stats" id="rsStats"></div>
-      <div class="rs-filters">
-        <select id="rsFilter"><option value="all">Tous</option><option value="pending">En attente</option><option value="valid">Validés</option></select>
-        <input id="rsSearch" placeholder="Rechercher un nom…" autocomplete="off" />
-        <button class="btn outline small" id="rsRefresh" type="button">Actualiser</button>
-        <button class="btn primary small" id="rsPrint" type="button" hidden>🖨️ Imprimer la liste du jour</button>
-        <button class="btn outline small" id="rsVoice" type="button" hidden>🔊 Annoncer mes rendez-vous du jour</button>
+      <div id="rsPaneR">
+        <div class="rs-stats" id="rsStats"></div>
+        <div class="rs-filters">
+          <select id="rsFilter">
+            <option value="all">Tous</option><option value="today">Aujourd'hui</option><option value="upcoming">À venir</option><option value="past">Passés</option>
+            <option value="pending">En attente</option><option value="confirmed">Confirmés</option><option value="reported">Reportés</option>
+            <option value="oriented">Orienter</option><option value="friday">Vendredi</option><option value="cancelled">Annulé</option>
+          </select>
+          <input id="rsSearch" placeholder="Rechercher un nom…" autocomplete="off" />
+          <button class="btn outline small" id="rsRefresh" type="button">Actualiser</button>
+          <button class="btn primary small" id="rsOpenPatients" type="button" hidden>👥 Patients</button>
+          <button class="btn primary small" id="rsPrint" type="button" hidden>🖨️ Imprimer la liste du jour</button>
+          <button class="btn outline small" id="rsVoice" type="button" hidden>🔊 Annoncer mes rendez-vous du jour</button>
+        </div>
+        <div id="rsList"></div>
       </div>
-      <div id="rsList"></div>
+      <div id="rsPaneP" hidden>
+        <div class="rs-stats" id="rsPStats"></div>
+        <div class="rs-filters"><input id="rsPSearch" placeholder="Nom, code ou numéro…" autocomplete="off" /></div>
+        <div class="rs-table-wrap"><table class="rs-table"><thead><tr><th>N°</th><th>Code Patient</th><th>Nom et prénoms</th><th>WhatsApp</th><th>Quartier / Ville</th><th>Naissance</th><th>Inscrit le</th></tr></thead><tbody id="rsPBody"></tbody></table></div>
+      </div>
     </div>
-    <div id="rsPaneP" hidden>
-      <div class="rs-stats" id="rsPStats"></div>
-      <div class="rs-filters"><input id="rsPSearch" placeholder="Nom, code ou numéro…" autocomplete="off" /></div>
-      <div class="rs-table-wrap"><table class="rs-table"><thead><tr><th>N°</th><th>Code Patient</th><th>Nom et prénoms</th><th>WhatsApp</th><th>Quartier / Ville</th><th>Naissance</th><th>Inscrit le</th></tr></thead><tbody id="rsPBody"></tbody></table></div>
+    <div id="spPaneInfo" hidden>
+      <div class="sp-ro-grid" id="spInfoRO"></div>
+      <h4>Corrections à proposer à l'administrateur</h4>
+      <div class="sp-info-grid">
+        <div class="f-field"><label for="spC-tel">📞 Téléphone</label><input id="spC-tel" type="tel" /></div>
+        <div class="f-field"><label for="spC-email">✉️ E-mail</label><input id="spC-email" type="email" /></div>
+        <div class="f-field"><label for="spC-diplome">🎓 Diplôme</label><input id="spC-diplome" /></div>
+        <div class="f-field"><label for="spC-ordre">🪪 N° d'ordre</label><input id="spC-ordre" /></div>
+        <div class="f-field"><label for="spC-naissance">📅 Date de naissance</label><input id="spC-naissance" type="date" /></div>
+        <div class="f-field"><label for="spC-lieu">📍 Lieu de naissance</label><input id="spC-lieu" /></div>
+      </div>
+      <div class="f-field"><label for="spC-desc">📝 Missions / description</label><textarea id="spC-desc"></textarea></div>
+      <div class="id-actions"><button class="btn primary small" id="spSubmitInfo" type="button">📤 Soumettre à l'administrateur</button><button class="btn outline small" id="spPdf" type="button">📄 Télécharger ma fiche (PDF)</button></div>
+      <div id="spInfoMsg" class="sp-msg" role="status"></div>
     </div>
-    <div class="id-actions"><button class="btn outline small" id="rsLogout" type="button">Fermer la session</button></div>
-    <p class="admin-hint">Les informations sont actualisées automatiquement toutes les 30 secondes.</p>
+    <div id="spPaneVisio" hidden>
+      <div class="sp-join">
+        <label for="spJoinCode">Rejoindre la visioconférence du personnel avec le code de la salle (ou le lien partagé dans le groupe WhatsApp)</label>
+        <div class="pa-row"><input id="spJoinCode" placeholder="Code de la salle" autocomplete="off" /><button class="btn primary small" id="spJoinBtn" type="button">Rejoindre</button></div>
+      </div>
+      <div class="id-actions" id="spHostRow"><button class="btn primary" id="spStartVisio" type="button">🎥 Lancer la visioconférence du personnel</button></div>
+      <div id="spVisioCode" class="sp-msg"></div>
+    </div>
   </div>
 </div></div>
 <div class="acc-modal" id="rdvModal" role="dialog" aria-modal="true" aria-label="Mes rendez-vous"><div class="acc-box rv-box">
@@ -3564,7 +3661,7 @@ function rdvErrorText(r){
   const map = {
     slot_taken: "Ce créneau vient d'être pris : choisissez une autre heure.",
     bad_pin: "Code d'accès incorrect" + (rem !== null ? (rem > 0 ? ' (' + rem + ' essai(s) restant(s)).' : '. Accès suspendu 15 minutes.') : '.'),
-    bad_code: "Code d'accès incorrect" + (rem !== null ? (rem > 0 ? ' (' + rem + ' essai(s) restant(s)).' : '. Accès suspendu 15 minutes.') : '.'),
+    bad_code: "Mot de passe incorrect" + (rem !== null ? (rem > 0 ? ' (' + rem + ' essai(s) restant(s)).' : '. Accès suspendu 15 minutes.') : '.'),
     locked: "Trop d'essais : accès suspendu pendant 15 minutes.",
     unknown_patient: 'Code Patient introuvable : vérifiez-le ou inscrivez-vous.',
     exists: "Vous êtes déjà inscrite. Utilisez « Visualiser mes rendez-vous » avec votre code d'accès.",
@@ -3575,7 +3672,9 @@ function rdvErrorText(r){
     unknown_appointment: 'Rendez-vous introuvable.',
     forbidden: 'Action non autorisée pour votre profil.',
     unauthorized: 'Accès refusé : vérifiez vos identifiants.',
-    no_access_code: "Aucun code d'accès n'est défini pour ce matricule. Demandez à l'administrateur de le créer.",
+    no_access_code: "Aucun mot de passe n'est défini pour ce matricule. Inscrivez-vous ou demandez à l'administrateur.",
+    no_account: "Ce matricule n'est pas encore inscrit. Inscrivez-vous d'abord.",
+    already_registered: "Ce matricule est déjà inscrit. Utilisez la connexion.",
     unknown_member: 'Matricule introuvable dans la base du personnel.',
     invalid_name: 'Nom et prénoms invalides (3 caractères minimum).',
     invalid_pin: "Code d'accès invalide.",
@@ -3730,14 +3829,9 @@ $('prLogout').addEventListener('click', () => { prAuth = null; clearInterval(prT
 let rsAuth = null, rsTimer = null, rsRole = null, rsDoctors = [];
 function rsBody(extra){ return rsAuth && rsAuth.admin ? extra : Object.assign({ matricule: rsAuth.matricule, code: rsAuth.code }, extra); }
 function rsBearer(){ return rsAuth && rsAuth.admin ? getSyncToken(true) : ''; }
-function openRdvStaff(admin){
-  $('rdvStaffModal').classList.add('open');
-  if (admin){ rsAuth = { admin: true }; rsShowView(); refreshRdvStaff(); return; }
-  if (rsAuth){ rsShowView(); refreshRdvStaff(); }
-  else { $('rsLogin').hidden = false; $('rsView').hidden = true; setTimeout(() => $('rsMat').focus(), 50); }
-}
-function closeRdvStaff(){ $('rdvStaffModal').classList.remove('open'); clearInterval(rsTimer); rsTimer = null; if ('speechSynthesis' in window) speechSynthesis.cancel(); loadSlots(); }
-function rsShowView(){ $('rsLogin').hidden = true; $('rsView').hidden = false; clearInterval(rsTimer); rsTimer = setInterval(refreshRdvStaff, 30000); }
+function openRdvStaff(admin){ if (admin){ spSession = { admin: true, kind: "admin" }; rsAuth = { admin: true }; $("staffPortal").classList.add("open"); $("spEntry").hidden = true; spShowApp(); return; } openPortal(); }
+function closeRdvStaff(){ closePortal(); }
+function rsShowView(){ spTab("rdv"); }
 async function refreshRdvStaff(){
   if (!rsAuth) return;
   const bearer = rsBearer();
@@ -3745,7 +3839,7 @@ async function refreshRdvStaff(){
   const r = await apiPost('rdv-list', rsBody({}), bearer);
   if (r.status !== 200){
     toast(rdvErrorText(r));
-    if (!rsAuth.admin && (r.status === 401 || r.status === 403 || r.status === 404)){ rsAuth = null; clearInterval(rsTimer); $('rsView').hidden = true; $('rsLogin').hidden = false; }
+    if (!rsAuth.admin && (r.status === 401 || r.status === 403 || r.status === 404)){ spLogout(); }
     return;
   }
   rsRole = r.data.role; rsDoctors = r.data.doctors || [];
@@ -3758,18 +3852,7 @@ function rsDocOptions(sel, current){
 }
 function renderRdvStaff(data){ return renderRdvStaffNew(data); }
 function rsRowEl(a, role, principal){ return null; }
-$('rsLoginBtn').addEventListener('click', async () => {
-  const mat = $('rsMat').value.trim(), code = $('rsCode').value.trim();
-  if (!mat || !code){ toast("Saisissez votre matricule et votre code d'accès."); return; }
-  const r = await apiPost('rdv-list', { matricule: mat, code });
-  if (r.status !== 200){ toast(rdvErrorText(r)); return; }
-  rsAuth = { matricule: mat, code }; $('rsCode').value = '';
-  rsRole = r.data.role; rsDoctors = r.data.doctors || []; window.__rdv = r.data.appointments || [];
-  rsShowView(); renderRdvStaff(r.data);
-});
 $('rsRefresh').addEventListener('click', refreshRdvStaff);
-$('rsClose').addEventListener('click', closeRdvStaff);
-$('rsLogout').addEventListener('click', () => { rsAuth = null; closeRdvStaff(); $('rsLogin').hidden = false; $('rsView').hidden = true; });
 $('rsVoice').addEventListener('click', () => {
   if (!rsAuth || rsAuth.admin) return;
   const today = todayLocal();
@@ -3810,12 +3893,13 @@ function renderRdvStaffNew(data){
   if (!rsLast) return;
   const role = rsLast.role, principal = role === 'principal' || role === 'admin';
   $('rsBackAdmin').hidden = role !== 'admin';
-  $('rsTabP').hidden = !(principal && rsLast.patients);
-  if (!rsLast.patients && rsTab === 'P') rsSetTab('R');
+  $('rsTabP').hidden = !principal;
+  $('rsOpenPatients').hidden = !principal;
+  if (!principal && rsTab === 'P') rsSetTab('R');
   $('rsPrint').hidden = role !== 'secretary';
   $('rsVoice').hidden = !(role === 'principal' || role === 'doctor');
   renderRsStats(); renderRsList();
-  if (rsLast.patients) renderRsPatients();
+  if (principal) renderRsPatients();
 }
 function renderRsStats(){
   const all = rsActive(), today = todayLocal();
@@ -3829,12 +3913,23 @@ function renderRsStats(){
   $('rsStats').innerHTML = [['today', "Aujourd'hui"], ['upcoming', 'À venir'], ['past', 'Passés'], ['pending', 'En attente'], ['friday', 'Vendredis']]
     .map(([k, l]) => '<div class="rs-stat"><b>' + c[k] + '</b><span>' + l + '</span></div>').join('');
 }
+const RS_FILTERS = {
+  all: a => a.status !== 'Annulé',
+  today: a => a.status !== 'Annulé' && a.date === todayLocal(),
+  upcoming: a => a.status !== 'Annulé' && a.date > todayLocal(),
+  past: a => a.status !== 'Annulé' && a.date < todayLocal(),
+  pending: a => a.status !== 'Annulé' && a.status !== 'Validé',
+  confirmed: a => a.status === 'Validé',
+  reported: a => a.status !== 'Annulé' && !!a.reported,
+  oriented: a => a.status !== 'Annulé' && !!a.oriented,
+  friday: a => a.status !== 'Annulé' && new Date(a.date + 'T12:00:00').getDay() === 5,
+  cancelled: a => a.status === 'Annulé'
+};
 function renderRsList(){
   const role = rsLast.role, f = $('rsFilter').value, q = $('rsSearch').value.trim().toLowerCase();
-  let rows = rsActive();
-  if (role === 'secretary') rows = rows.filter(a => a.date === todayLocal());
+  let rows = (window.__rdv || []).filter(RS_FILTERS[f] || RS_FILTERS.all);
+  if (role === 'secretary') rows = rows.filter(a => a.status !== 'Annulé' && a.date === todayLocal());
   rows = rows
-    .filter(a => f === 'all' || (f === 'pending' && a.status !== 'Validé') || (f === 'valid' && a.status === 'Validé'))
     .filter(a => !q || String(a.name || '').toLowerCase().includes(q) || String(a.code || '').toLowerCase().includes(q));
   rows.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   const list = $('rsList'); list.innerHTML = '';
@@ -3850,6 +3945,7 @@ function msgValidate(a){ return 'Bonjour ' + a.name + ', votre rendez-vous du ' 
 function msgReport(a){ return 'Bonjour ' + a.name + ', votre rendez-vous a été reporté au ' + dateFr(a.date) + ' à ' + a.time + '. Nous vous prions de nous excuser pour ce changement. Hope Road Hospital.'; }
 function msgOrient(a){ return 'Bonjour ' + a.name + ', votre rendez-vous du ' + dateFr(a.date) + ' à ' + a.time + ' a été orienté vers ' + (a.doctorName || 'un autre médecin') + ' de la clinique Hope Road Hospital.'; }
 function msgInform(a){ return 'Bonjour ' + a.name + ', message de la clinique Hope Road Hospital concernant votre rendez-vous du ' + dateFr(a.date) + ' à ' + a.time + '.'; }
+function msgBackPrincipal(a){ return 'Bonjour ' + a.name + ', votre rendez-vous du ' + dateFr(a.date) + ' à ' + a.time + ' a été transmis au docteur principal de la clinique, le médecin orienté étant indisponible. Nous vous tiendrons informé(e). Hope Road Hospital.'; }
 function msgCancel(a){ return 'Bonjour ' + a.name + ', votre rendez-vous du ' + dateFr(a.date) + ' à ' + a.time + ' a été annulé. Pour reprendre rendez-vous, contactez la clinique. Hope Road Hospital.'; }
 function waMsg(a, text){ window.open('https://wa.me/' + String(a.tel).replace(/\D/g, '') + '?text=' + encodeURIComponent(text), '_blank'); }
 /* Exécute une action sur le serveur ; en cas de succès, ouvre le message WhatsApp prérempli. */
@@ -3877,10 +3973,10 @@ function rsCardEl(a, role){
   const panel = document.createElement('div'); panel.className = 'move-panel'; panel.hidden = true;
   if (canValid && !validated) btn('✔ Valider', 'primary', () => rsDo(a, { action: 'validate' }, (ap) => waMsg(ap, msgValidate(ap))));
   if (canResched) btn('↻ Reporter', 'outline', () => { buildReport(); show(repBox); });
-  if (principal) btn('👨‍⚕️ Orienter', 'outline', () => { buildOrient(); show(oriBox); });
+  if (principal || role === 'doctor') btn('👨‍⚕️ Orienter', 'outline', () => { buildOrient(); show(oriBox); });
   btn('💬 Informer', 'outline', () => waMsg(a, msgInform(a)));
-  if (principal) btn('✖ Annuler', 'outline', () => { if (confirm('Annuler ce rendez-vous ?')) rsDo(a, { action: 'cancel' }, (ap) => waMsg(ap, msgCancel(ap))); });
-  if (principal) btn('🗑', 'outline', () => { if (confirm('Supprimer définitivement ce rendez-vous ?')) rsDo(a, { action: 'delete' }); });
+  if (principal || role === 'doctor') btn('✖ Annuler', 'outline', () => { if (confirm('Annuler ce rendez-vous ?')) rsDo(a, { action: 'cancel' }, (ap) => waMsg(ap, msgCancel(ap))); });
+  if (principal) btn('🗑 Supprimer', 'outline', () => { if (confirm('Supprimer définitivement ce rendez-vous ?')) rsDo(a, { action: 'delete' }); });
   card.appendChild(acts);
   // Panneau « Reporter »
   const dInp = document.createElement('input'); dInp.type = 'date'; dInp.min = todayLocal(); dInp.value = a.date;
@@ -3894,11 +3990,12 @@ function rsCardEl(a, role){
   repBox.append(document.createTextNode('Nouvelle date et heure : '), dInp, tSel, okRep);
   // Panneau « Orienter »
   const oSel = document.createElement('select'); oSel.className = 'orient-sel';
-  function buildOrient(){ oSel.innerHTML = ''; rsDoctors.forEach(d => { const o = document.createElement('option'); o.value = d.matricule; o.textContent = d.name + (d.role ? ' — ' + d.role : ''); if (d.matricule === a.doctor) o.selected = true; oSel.appendChild(o); }); }
-  const okOri = document.createElement('button'); okOri.type = 'button'; okOri.className = 'btn primary small'; okOri.textContent = 'Orienter la patiente';
-  okOri.addEventListener('click', () => rsDo(a, { action: 'orient', doctor: oSel.value }, (ap) => waMsg(ap, msgOrient(ap))));
+  function buildOrient(){ oSel.innerHTML = ''; rsDoctors.filter(d => d.matricule !== a.doctor).forEach(d => { const o = document.createElement('option'); o.value = d.matricule; o.textContent = d.name + (d.role ? ' — ' + d.role : ''); oSel.appendChild(o); }); if (!oSel.options.length) { const o = document.createElement('option'); o.textContent = 'Aucun autre médecin de la clinique'; oSel.appendChild(o); } }
+  const okOri = document.createElement('button'); okOri.type = 'button'; okOri.className = 'btn primary small'; okOri.textContent = 'Orienter le/la patiente';
+  okOri.addEventListener('click', () => { const pr = rsDoctors.find(d => /principal/i.test(d.role || '')); const back = !principal && pr && oSel.value === pr.matricule; rsDo(a, { action: 'orient', doctor: oSel.value }, (ap) => waMsg(ap, back ? msgBackPrincipal(ap) : msgOrient(ap))); });
   const oriBox = document.createElement('div'); oriBox.dataset.k = 'ori';
   oriBox.append(document.createTextNode('Conseiller un autre médecin de la clinique : '), oSel, okOri);
+  okOri.addEventListener('click', () => { if (!oSel.value) return; });
   // Un seul panneau ouvert à la fois : le bouton ouvre le panneau correspondant
   const show = (box) => { panel.innerHTML = ''; panel.appendChild(box); panel.hidden = false; };
   card.appendChild(panel);
@@ -3906,7 +4003,7 @@ function rsCardEl(a, role){
 }
 function renderRsPatients(){
   const q = $('rsPSearch').value.trim().toLowerCase();
-  const all = rsLast.patients || [];
+  const all = (rsLast && rsLast.patients) || [];
   const pats = all.slice().sort((a, b) => a.name.localeCompare(b.name))
     .filter(p => !q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || String(p.tel).includes(q));
   $('rsPStats').innerHTML = '<div class="rs-stat"><b>' + all.length + '</b><span>Patients inscrits</span></div>' +
@@ -3923,11 +4020,176 @@ function renderRsPatients(){
 }
 $('rsTabR').addEventListener('click', () => { rsSetTab('R'); });
 $('rsTabP').addEventListener('click', () => { rsSetTab('P'); renderRsPatients(); });
+$('rsOpenPatients').addEventListener('click', () => { rsSetTab('P'); renderRsPatients(); });
 $('rsFilter').addEventListener('change', () => renderRsList());
 $('rsSearch').addEventListener('input', () => renderRsList());
 $('rsPSearch').addEventListener('input', () => renderRsPatients());
 $('rsBackAdmin').addEventListener('click', () => { closeRdvStaff(); $('adminOverlay').classList.add('open'); });
 
+/* ═══════════════ PORTAIL DU PERSONNEL : catégorie, inscription, connexion, espace selon le rôle ═══════════════ */
+let spSession = null, spRegMatOK = false, spCheckT = null, spKind = null;
+const SP_KIND_LABEL = { principal: 'Docteur', doctor: 'Autre docteur', other: 'Personnel', secretary: 'Personnel' };
+function setRegMsg(t, cls){ const m = $('spRegMsg'); m.textContent = t; m.className = 'sp-msg ' + (cls || ''); }
+function setLogMsg(t){ $('spLogMsg').textContent = t; }
+function setInfoMsg(t){ $('spInfoMsg').textContent = t; }
+function lockRegPwd(lock){ ['spRegPwd', 'spRegPwd2', 'spRegBtn'].forEach(id => $(id).disabled = lock); }
+function openPortal(kind){
+  $('staffPortal').classList.add('open');
+  if (spSession){ spShowApp(); return; }
+  $('spApp').hidden = true; $('spEntry').hidden = false;
+  if (kind) spPickKind(kind);
+}
+function closePortal(){ $('staffPortal').classList.remove('open'); clearInterval(rsTimer); rsTimer = null; if ('speechSynthesis' in window) speechSynthesis.cancel(); loadSlots(); }
+function spPickKind(kind){
+  spKind = kind; spRegMatOK = false;
+  document.querySelectorAll('.sp-kind').forEach(b => b.classList.toggle('on', b.dataset.kind === kind));
+  $('spRegMat').disabled = false; lockRegPwd(true);
+  $('spRegCard').hidden = false; $('spLogCard').hidden = true;
+  setRegMsg('Saisissez votre matricule. Les autres champs se déverrouilleront après vérification.', '');
+  setTimeout(() => $('spRegMat').focus(), 50);
+}
+document.querySelectorAll('.sp-kind').forEach(b => b.addEventListener('click', () => spPickKind(b.dataset.kind)));
+$('spRegMat').addEventListener('input', () => {
+  spRegMatOK = false; lockRegPwd(true);
+  clearTimeout(spCheckT); spCheckT = setTimeout(spCheckMat, 400);
+});
+async function spCheckMat(){
+  const mat = $('spRegMat').value.trim();
+  if (mat.length < 3) return;
+  const r = await apiPost('staff-check', { matricule: mat });
+  if (r.status !== 200 || !r.data.found){ setRegMsg("⚠️ Ce matricule n'est pas dans la base du personnel. Contactez l'administrateur.", 'warn'); return; }
+  if (r.data.registered){ setRegMsg('✅ Ce matricule est déjà inscrit : utilisez la connexion ci-dessous.', 'ok'); spShowLogin(mat); return; }
+  if (spKind && r.data.kind !== spKind && !(spKind === 'other' && r.data.kind === 'secretary')){
+    setRegMsg("⚠️ Ce matricule n'est pas enregistré comme « " + SP_KIND_LABEL[spKind] + ' » dans la base. Vérifiez la catégorie choisie.', 'warn'); return;
+  }
+  spRegMatOK = true; lockRegPwd(false);
+  setRegMsg('✅ Matricule reconnu (' + r.data.name + '). Choisissez votre mot de passe.', 'ok');
+}
+$('spRegBtn').addEventListener('click', async () => {
+  const mat = $('spRegMat').value.trim(), p1 = $('spRegPwd').value, p2 = $('spRegPwd2').value;
+  if (!spRegMatOK){ setRegMsg("Vérifiez d'abord votre matricule.", 'warn'); return; }
+  if (p1 !== p2){ setRegMsg('Les deux mots de passe ne correspondent pas.', 'warn'); return; }
+  const r = await apiPost('staff-register', { matricule: mat, password: p1 });
+  if (r.status !== 200){ setRegMsg(r.data && r.data.message ? r.data.message : rdvErrorText(r), 'warn'); return; }
+  setRegMsg('✅ Inscription réussie. Connectez-vous avec votre matricule et votre mot de passe.', 'ok');
+  $('spRegPwd').value = ''; $('spRegPwd2').value = ''; spRegMatOK = false; lockRegPwd(true);
+  $('spRegCard').hidden = true; spShowLogin(mat);
+});
+function spShowLogin(mat){ $('spLogMat').value = mat || ''; $('spLogCard').hidden = false; setLogMsg(''); setTimeout(() => $('spLogPwd').focus(), 50); }
+$('spLogBtn').addEventListener('click', async () => {
+  const mat = $('spLogMat').value.trim(), pwd = $('spLogPwd').value;
+  if (!mat || !pwd){ setLogMsg('Saisissez votre matricule et votre mot de passe.'); return; }
+  const r = await apiPost('staff-login', { matricule: mat, code: pwd });
+  if (r.status !== 200){ setLogMsg(rdvErrorText(r)); return; }
+  spSession = { matricule: mat, password: pwd, member: r.data.member, kind: r.data.kind };
+  rsAuth = { matricule: mat, code: pwd };
+  staffSession = spSession;
+  $('spLogPwd').value = ''; setLogMsg('');
+  spShowApp();
+});
+$('spLogPwd').addEventListener('keydown', e => { if (e.key === 'Enter') $('spLogBtn').click(); });
+function spShowApp(){
+  $('spEntry').hidden = true; $('spApp').hidden = false;
+  const k = spSession.kind, admin = !!spSession.admin;
+  $('rsBackAdmin').hidden = !admin;
+  $('spTabRdv').hidden = !(admin || k === 'principal' || k === 'doctor' || k === 'secretary');
+  $('spTabVisio').hidden = false;
+  $('spHostRow').hidden = !(admin || k === 'principal' || k === 'doctor');
+  $('spGroupBtn').hidden = !DATA.staffGroup;
+  if (DATA.staffGroup) $('spGroupBtn').href = DATA.staffGroup;
+  $('spTabInfo').hidden = admin;
+  $('spLogout').hidden = admin;
+  if (!admin) renderSpInfo();
+  spTab(admin || k !== 'other' ? 'rdv' : 'info');
+  if (!$('spTabRdv').hidden) refreshRdvStaff();
+}
+function spTab(t){
+  document.querySelectorAll('.sp-tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('spPaneRdv').hidden = t !== 'rdv'; $('spPaneInfo').hidden = t !== 'info'; $('spPaneVisio').hidden = t !== 'visio';
+  clearInterval(rsTimer); rsTimer = null;
+  if (t === 'rdv') rsTimer = setInterval(refreshRdvStaff, 30000);
+}
+document.querySelectorAll('.sp-tab').forEach(b => b.addEventListener('click', () => spTab(b.dataset.tab)));
+function spLogout(){
+  spSession = null; rsAuth = null; staffSession = null;
+  clearInterval(rsTimer); rsTimer = null;
+  $('spApp').hidden = true; $('spEntry').hidden = false;
+  $('spRegCard').hidden = false; $('spLogCard').hidden = false; $('spLogPwd').value = '';
+}
+$('spLogout').addEventListener('click', spLogout);
+document.querySelectorAll('#navVisio, .nav-visio-link').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openPortal(); if (spSession) spTab('visio'); else toast('Connectez-vous pour accéder à la visio du personnel.'); }));
+$('spClose').addEventListener('click', closePortal);
+$('staffPortal').addEventListener('click', e => { if (e.target === $('staffPortal')) closePortal(); });
+function renderSpInfo(){
+  const m = spSession.member || {};
+  const ro = [['Nom et prénoms', m.name], ['Fonction', m.role], ['Matricule', m.matricule], ['Sexe', m.sexe], ['Statut', m.statut], ["Date d'embauche", m.embauche]];
+  $('spInfoRO').innerHTML = ro.map(([k, v]) => '<div class="sp-ro"><span>' + escapeHtml(k) + '</span><b>' + escapeHtml(v || '—') + '</b></div>').join('');
+  ['tel', 'email', 'diplome', 'ordre', 'naissance', 'lieu'].forEach(k => { $('spC-' + k).value = m[k] || ''; });
+  $('spC-desc').value = m.desc || '';
+  setInfoMsg('');
+}
+$('spSubmitInfo').addEventListener('click', async () => {
+  const m = spSession.member || {}, diff = {};
+  ['tel', 'email', 'diplome', 'ordre', 'naissance', 'lieu', 'desc'].forEach(k => {
+    const v = ($('spC-' + k).value || '').trim();
+    if (v !== (m[k] || '')) diff[k] = v;
+  });
+  if (!Object.keys(diff).length){ setInfoMsg('Aucune modification à soumettre.'); return; }
+  const r = await apiPost('staff-profile-request', { matricule: spSession.matricule, code: spSession.password, changes: diff });
+  if (r.status !== 200){ setInfoMsg(rdvErrorText(r)); return; }
+  setInfoMsg("✅ Modifications envoyées à l'administrateur pour validation. Elles apparaîtront dans votre fiche après sa validation.");
+});
+$('spPdf').addEventListener('click', () => { if ($('stPdf')) $('stPdf').click(); });
+$('spJoinBtn').addEventListener('click', () => {
+  const code = ($('spJoinCode').value || '').trim().toLowerCase();
+  if (!code){ toast('Saisissez le code de la salle.'); return; }
+  closePortal(); startRoom('staff', code, false);
+});
+$('spStartVisio').addEventListener('click', () => {
+  const code = 'hcstaff-' + Math.random().toString(36).slice(2, 8);
+  $('spVisioCode').textContent = 'Code de la salle : ' + code + ' — partagez ce code avec les membres du personnel présents.';
+  closePortal();
+  startRoom('staff', code, true);
+});
+
+/* Agrandissement d'une photo (écran entier) */
+function openPhotoLb(src){
+  const v = $('lbVisual');
+  v.textContent = ''; v.style.fontSize = '0';
+  v.style.backgroundImage = 'url(' + JSON.stringify(src) + ')';
+  v.style.backgroundSize = 'contain'; v.style.backgroundRepeat = 'no-repeat'; v.style.backgroundPosition = 'center';
+  $('lightbox').classList.add('open');
+}
+/* Diaporama de gauche : les photos de la galerie glissent de la gauche vers la droite */
+var duoIdx = 0, duoTimer = null;
+function renderDuo(){
+  const photos = (DATA.gallery || []).map(g => g.photo).filter(Boolean);
+  const left = $('duoLeft'), right = $('duoRight');
+  if (DATA.heroPhoto){ right.style.backgroundImage = 'url(' + JSON.stringify(DATA.heroPhoto) + ')'; right.style.backgroundSize = 'cover'; right.style.backgroundPosition = 'center'; $('duoRightPh').hidden = true; }
+  else { right.style.backgroundImage = ''; $('duoRightPh').hidden = false; }
+  left.innerHTML = '';
+  clearInterval(duoTimer); duoTimer = null; duoIdx = 0;
+  if (!photos.length){ left.innerHTML = '<div class="duo-ph">🏥<br>Photos de la clinique</div>'; return; }
+  photos.forEach((src, i) => {
+    const sl = document.createElement('div'); sl.className = 'duo-slide';
+    sl.style.backgroundImage = 'url(' + JSON.stringify(src) + ')';
+    sl.style.transform = i === 0 ? 'translateX(0)' : 'translateX(-100%)';
+    sl.style.zIndex = i === 0 ? 2 : 1;
+    sl.addEventListener('click', () => openPhotoLb(src));
+    left.appendChild(sl);
+  });
+  if (photos.length > 1) duoTimer = setInterval(duoNext, 4000);
+}
+function duoNext(){
+  const slides = $('duoLeft').querySelectorAll('.duo-slide');
+  if (slides.length < 2) return;
+  const cur = slides[duoIdx], nxt = (duoIdx + 1) % slides.length, ns = slides[nxt];
+  ns.style.transition = 'none'; ns.style.transform = 'translateX(-100%)'; ns.style.zIndex = 2;
+  void ns.offsetWidth;
+  ns.style.transition = ''; ns.style.transform = 'translateX(0)';
+  cur.style.zIndex = 1; cur.style.transform = 'translateX(100%)';
+  duoIdx = nxt;
+}
 /* ═══════════════ ESPACE PERSONNEL (connexion par matricule et code personnel) ═══════════════ */
 let staffSession = null;   /* { matricule, code, member } : en mémoire seulement, effacé à la fermeture de la page */
 let stPhoto = '';
@@ -4091,7 +4353,7 @@ function ensureStaffFooterLink(){
   if (!ul || $('staffFooterPerso')) return;
   const li = document.createElement('li'), a = document.createElement('a');
   a.href = '#'; a.id = 'staffFooterPerso'; a.className = 'staff-link'; a.textContent = '👤 Mon espace personnel';
-  a.addEventListener('click', e => { e.preventDefault(); openStaff('other'); });
+  a.addEventListener('click', e => { e.preventDefault(); openPortal(); });
   li.appendChild(a); ul.appendChild(li);
 }
 $('staffClose').addEventListener('click', closeStaff);
@@ -4159,6 +4421,49 @@ async function loadStaffReports(){
   });
 }
 $('staffReportsRefresh').addEventListener('click', loadStaffReports);
+async function loadProfileReqs(){
+  const token = getSyncToken(true); if (!token) return;
+  const box = $('profReqList'); box.innerHTML = '<small>Chargement…</small>';
+  let res = null; try { res = await fetch(`${CLOUD_CONFIG.BASE_URL}/staff-profile-requests`, { headers: { 'Authorization': 'Bearer ' + token } }); } catch(e){}
+  if (!res || !res.ok){ box.innerHTML = '<small>Impossible de charger les demandes.</small>'; return; }
+  const reqs = (await res.json()).requests || [];
+  box.innerHTML = '';
+  if (!reqs.length){ box.innerHTML = '<small>Aucune demande en attente.</small>'; return; }
+  reqs.forEach(q => {
+    const d = document.createElement('div'); d.className = 'admin-item';
+    const lines = Object.keys(q.changes).map(k => escapeHtml(k) + ' : « ' + escapeHtml(q.changes[k]) + ' »').join('<br>');
+    d.innerHTML = '<strong>' + escapeHtml(q.name || q.matricule) + '</strong> <small>(' + escapeHtml(q.matricule) + ' · ' + escapeHtml(new Date(q.createdAt).toLocaleString('fr-FR')) + ')</small><div>' + lines + '</div>';
+    const decide = async (decision) => {
+      const r = await fetch(`${CLOUD_CONFIG.BASE_URL}/staff-profile-decide`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ id: q.id, decision }) }).catch(() => null);
+      if (!r || !r.ok){ toast('Action impossible. Réessayez.'); return; }
+      if (decision === 'approve'){
+        for (const svc of (DATA.personnel.services || [])) for (const p of (svc.staff || [])) {
+          if (String(p.matricule || '').toUpperCase() === q.matricule) Object.assign(p, q.changes);
+        }
+        try { saveLocalData(DATA); } catch(e){}
+        renderSite();
+        toast('Modification validée et publiée ✅');
+      } else toast('Demande refusée.');
+      loadProfileReqs();
+    };
+    const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn primary small'; ok.textContent = '✔ Valider la modification';
+    ok.addEventListener('click', () => decide('approve'));
+    const no = document.createElement('button'); no.type = 'button'; no.className = 'btn outline small'; no.textContent = 'Refuser';
+    no.addEventListener('click', () => decide('reject'));
+    const acts = document.createElement('div'); acts.className = 'pa-row'; acts.append(ok, no); d.appendChild(acts);
+    box.appendChild(d);
+  });
+}
+$('profReqRefresh').addEventListener('click', loadProfileReqs);
+/* Le mot de passe défini par le membre apparaît automatiquement quand l'administrateur choisit son matricule */
+$('id-matricule').addEventListener('change', async () => {
+  const mat = $('id-matricule').value.trim(), token = getSyncToken(false);
+  if (!mat || !token) return;
+  const r = await apiPost('staff-reveal', { matricule: mat }, token);
+  $('id-code').value = (r.status === 200 && r.data.password) ? r.data.password : '';
+});
+$('id-group').addEventListener('input', e => { adminDraft.staffGroup = e.target.value.trim(); markUnsaved(true); });
+
 $('staffCodesCheck').addEventListener('click', async () => {
   const token = getSyncToken(true); if (!token) return;
   const box = $('staffCodesList'); box.innerHTML = '<small>Vérification…</small>';
@@ -4237,7 +4542,7 @@ function renderExtras(){
   DATA.aurore.forEach(b => {
     const c = document.createElement('article'); c.className = 'bb-card reveal';
     const ph = document.createElement('div'); ph.className = 'bb-photo';
-    if (b.photo) ph.style.backgroundImage = 'url(' + JSON.stringify(b.photo) + ')'; else ph.textContent = '👶';
+    if (b.photo){ ph.style.backgroundImage = 'url(' + JSON.stringify(b.photo) + ')'; ph.addEventListener('click', () => openPhotoLb(b.photo)); } else ph.textContent = '👶';
     const info = document.createElement('div'); info.className = 'bb-info';
     const h = document.createElement('h4'); h.textContent = b.name || 'Bébé';
     const d = document.createElement('div'); d.className = 'bb-date'; d.textContent = b.date ? '🎂 Né(e) le ' + b.date : '';
@@ -4246,11 +4551,12 @@ function renderExtras(){
     if (typeof revealObserver !== 'undefined') revealObserver.observe(c);
   });
 }
-{ const _rs = renderSite; renderSite = function(){ _rs.apply(this, arguments); renderExtras(); refreshAllStats(); }; }
+{ const _rs = renderSite; renderSite = function(){ _rs.apply(this, arguments); renderExtras(); refreshAllStats(); renderDuo(); }; }
 /* Mise à jour des chiffres clés quand une autre fenêtre ou un autre appareil change les données */
 window.addEventListener('storage', refreshAllStats);
 setInterval(refreshAllStats, 20000);
 renderExtras();
+renderDuo();
 
 function renderAuroreAdmin(){
   $('auroreIntro').value = adminDraft.auroreIntro || '';
@@ -5298,6 +5604,7 @@ function idBuildSelect(){
   sel.value = idSelKey;
 }
 function renderIdentite(){
+  $('id-group').value = (adminDraft && adminDraft.staffGroup) || '';
   if (!adminDraft || !$('id-select')) return;
   const svcs = idSvcs();
   idBuildSelect();

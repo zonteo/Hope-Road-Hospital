@@ -829,6 +829,8 @@ img,video,iframe,svg{max-width:100%}
 .service-head{margin-bottom:14px!important}
 .personnel-intro{margin-bottom:16px!important;padding:18px 24px!important}
 .visio-band{padding:32px 32px!important}
+/* ── Texte d'introduction de l'espace visio : sur toute la largeur du cadre ── */
+.visio-band > p{max-width:none!important}
 .vroom-grid{margin-top:20px!important}
 .visio-note{margin-top:18px!important}
 .une-main{min-height:340px!important}
@@ -1321,6 +1323,59 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
 .gal-item:hover{transform:scale(1.08)!important}
 .hp-frame:hover{transform:scale(1.04)}
 .bb-photo:hover{transform:scale(1.06)}
+
+/* ══ Accueil : statistiques + cadre de vœux alignés sur les deux cadres ══ */
+.stats-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:1200px;margin:8px auto 0;padding:0 clamp(16px,4vw,48px);align-items:center}
+.stats-duo .stats-left{min-width:0}
+.stats-duo .hero-stats{margin-top:0!important}
+@media(max-width:880px){.stats-duo{grid-template-columns:1fr}}
+/* ══ Accueil : cadre de vœux (fêtes = feux d'artifice animés ; journées = une petite icône à gauche + date) ══ */
+.staff-frame{position:relative;display:flex;align-items:center;min-width:0;overflow:hidden;padding:8px 16px;border-radius:20px;color:#fff;background:linear-gradient(120deg,#f59e0b 0%,#ec4899 48%,#0f9f93 100%);background-size:220% 220%;animation:rdvShift 7s ease infinite;box-shadow:0 16px 34px rgba(236,72,153,.32),inset 0 1px 0 rgba(255,255,255,.35)}
+.sf-fx{position:absolute;inset:0;pointer-events:none;display:none;overflow:hidden}
+.staff-frame.fete .sf-fx{display:block}
+.sf-burst{position:absolute;top:50%;width:0;height:0}
+.sf-burst i{position:absolute;left:-2.5px;top:-2.5px;width:5px;height:5px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c);opacity:0;transform:rotate(var(--a)) translateY(0);animation:sfSpark 2.6s ease-out infinite;animation-delay:var(--d)}
+@keyframes sfSpark{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.4)}10%{opacity:1}60%{opacity:.85;transform:rotate(var(--a)) translateY(-15px) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(-19px) scale(.3)}}
+.staff-voeux{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-width:0;font-weight:700;font-size:.95rem;line-height:1.3}
+.sf-clip{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-align:center;animation:sfFade .6s ease}
+.sf-txt{display:inline-block;white-space:nowrap}
+.sf-txt.marq{animation:sfMarq linear infinite alternate}
+.sf-ico{flex-shrink:0;font-size:1.15rem;line-height:1}
+@keyframes sfFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes sfMarq{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(var(--dx))}}
+@media(prefers-reduced-motion:reduce){.sf-burst i,.sf-txt.marq{animation:none}.sf-burst i{opacity:0}}
+
+/* ══ Actualités : « Santé dans le monde » — cadre défilant de gauche à droite (même hauteur et largeur que « Innovation ») ══ */
+.sante-monde{margin-top:64px}
+.sante-head{margin-bottom:22px}
+.sante-frame{position:relative;width:100%;height:260px;overflow:hidden;border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--frame-grad) border-box;border-radius:var(--radius);box-shadow:var(--shadow)}
+.sante-track{position:absolute;inset:0;display:flex;width:max-content;animation:santeDefile var(--dur,90s) linear infinite}
+.sante-frame:hover .sante-track{animation-play-state:paused}
+.sn-item{flex:0 0 430px;display:flex;margin:14px 9px;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.sn-img{position:relative;flex:0 0 40%;display:grid;place-items:center;font-size:2.4rem;overflow:hidden}
+.sn-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sn-body{flex:1;min-width:0;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.sn-src{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-700);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sn-title{font-size:.98rem;font-weight:800;line-height:1.3;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sn-text{font-size:.84rem;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sn-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.74rem;font-weight:700;color:var(--muted)}
+.sn-foot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sn-foot a{flex-shrink:0;color:var(--teal-700);font-weight:800;text-decoration:none}
+.sn-foot a:hover{text-decoration:underline}
+@keyframes santeDefile{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media(max-width:640px){.sn-item{flex-basis:320px}}
+@media(prefers-reduced-motion:reduce){.sante-track{animation:none}}
+
+/* ══ Contact : coordonnées à gauche, formulaire à droite, carte en dessous ══ */
+.contact-head{margin-bottom:28px}
+.contact-grid{display:grid;grid-template-columns:1fr;gap:24px;align-items:stretch}
+@media(min-width:881px){.contact-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.contact-coords{border:2px solid transparent!important;background-color:transparent!important;background-image:linear-gradient(#fff,#fff),var(--frame-grad)!important;background-origin:padding-box,border-box!important;background-clip:padding-box,border-box!important;border-radius:var(--radius);padding:34px;box-shadow:var(--shadow)}
+.contact-coords .contact-coord-title{margin:0 0 20px}
+.contact-coords .c-info{grid-template-columns:1fr;gap:22px}
+.contact-coords .c-line{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+.contact-coords .c-line+.c-line{border-top:1px solid var(--teal-100)!important;padding-top:22px!important}
+.contact-form-title{font-size:1.15rem;font-weight:800;color:#000;margin:0 0 18px;text-align:left}
 </style>
 </head>
 <body>
@@ -1396,13 +1451,18 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
       <div class="eyebrow" id="heroEyebrow">Clinique de Gynécologie & Soins Divers · Paris 12ᵉ</div>
       <h1 id="heroTitle">Votre santé intime,<br/>à portée de <em>visio</em>.</h1>
       <p class="lead" id="heroLead">Hope Road Hospital réunit une clinique de gynécologie et de soins divers, et une plateforme de téléconsultation sécurisée. Consultez votre gynécologue, échangez avec l'équipe soignante ou participez aux réunions de service — depuis chez vous, en quelques clics.</p>
-      <div class="hero-stats" id="heroStats"></div>
     </div>
 
     <div class="hero-photo reveal"><div class="hp-frame" id="hpFrame"><div class="hp-ph"><span>🏥</span><strong>Photo de la clinique</strong><small>À ajouter depuis l'administration</small></div></div>
     </div>
   </div>
 </section>
+
+<!-- ══════════ STATISTIQUES + CADRE DE VŒUX (alignés sur les deux cadres) ══════════ -->
+<div class="stats-duo">
+  <div class="stats-left"><div class="hero-stats" id="heroStats"></div></div>
+  <div class="staff-frame" id="staffFrame" aria-live="polite"><div class="staff-voeux" id="staffVoeux"></div></div>
+</div>
 
 <!-- ══════════ DEUX GRANDS CADRES (après le héros) ══════════ -->
 <section class="duo" id="duo" aria-label="Photos de la clinique">
@@ -1462,6 +1522,10 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
       <button type="button" class="btn outline" id="nlOpen">S'abonner à la newsletter</button>
     </div>
     <div class="news-grid" id="newsGrid"></div>
+    <div class="sante-monde reveal" id="santeMonde">
+      <div class="sante-head"><h2 class="title">Santé dans le monde</h2><p class="lead">Actualités nationales et internationales sur la santé. Le défilement s'arrête au survol de la souris.</p></div>
+      <div class="sante-frame" id="santeFrame"><div class="sante-track" id="santeTrack"></div></div>
+    </div>
   </div>
 </section>
 
@@ -1612,15 +1676,18 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
 
 <section class="section alt" id="contact">
   <div class="wrap">
-    <div class="contact-grid">
-      <div class="reveal">
+    <div class="contact-head reveal">
         <div class="eyebrow"><svg class="eyebrow-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Contact</div>
         <h2 class="title">Une question ? Parlons-en.</h2>
         <p class="lead" id="contactLead"></p>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-coords reveal">
         <h3 class="contact-coord-title">Coordonnées</h3>
         <div class="c-info" id="contactInfo"></div>
       </div>
       <div class="form-card reveal">
+        <h3 class="contact-form-title">✉️ Écrire à la clinique</h3>
         <form id="contactForm" novalidate>
           <div class="form-row">
             <div class="f-field"><label for="cf-first">Prénom</label><input id="cf-first" type="text" placeholder="Camille" required /></div>
@@ -6071,6 +6138,159 @@ $('id-status-filter').addEventListener('change', idRenderTables);
   btn.addEventListener('click', () => { hdr.classList.remove('hdr-hidden'); refresh(); });
   new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   refresh();
+})();
+
+/* ── Cadre « Espace personnel » : vœux du mois — fêtes (feux d'artifice animés) et journées reconnues (petite icône + date) ── */
+(function(){
+  const box = document.getElementById('staffVoeux');
+  const frame = document.getElementById('staffFrame');
+  const btn = document.getElementById('rdvViewHero');
+  if (!box || !frame) return;
+  const annee = new Date().getFullYear();
+  const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+
+  // type 'fete' = fête (feux d'artifice animés) ; 'journee' = journée reconnue (petite icône à gauche)
+  const EVENEMENTS = [
+    { m: 1,  d: 1,  type: 'fete',    t: "Bonne et heureuse année {annee}" },
+    { m: 2,  d: 4,  type: 'journee', ic: '🎗️', t: "Journée mondiale contre le cancer" },
+    { m: 2,  d: 14, type: 'fete',    t: "Joyeuse Saint-Valentin" },
+    { m: 3,  d: 8,  type: 'journee', ic: '💐', t: "Journée internationale des droits des femmes" },
+    { m: 3,  d: 20, type: 'journee', ic: '🌍', t: "Journée internationale de la Francophonie" },
+    { m: 4,  d: 7,  type: 'journee', ic: '🩺', t: "Journée mondiale de la santé" },
+    { m: 5,  d: 1,  type: 'fete',    t: "Bonne fête du Travail" },
+    { m: 5,  d: 5,  type: 'journee', ic: '💗', t: "Journée internationale des sages-femmes" },
+    { m: 5,  d: 12, type: 'journee', ic: '🏥', t: "Journée internationale des infirmières" },
+    { m: 5,  d: 28, type: 'journee', ic: '🌺', t: "Journée mondiale de l'hygiène menstruelle" },
+    { m: 5,  d: 31, type: 'journee', ic: '🚭', t: "Journée mondiale sans tabac" },
+    { m: 6,  d: 14, type: 'journee', ic: '🩸', t: "Journée mondiale du donneur de sang" },
+    { m: 6,  d: 21, type: 'fete',    t: "Joyeuse fête de la musique" },
+    { m: 7,  d: 14, type: 'fete',    t: "Joyeuse fête nationale française" },
+    { m: 8,  d: 7,  type: 'fete',    t: "Bonne fête de l'Indépendance de la Côte d'Ivoire" },
+    { m: 8,  d: 12, type: 'journee', ic: '🌟', t: "Journée internationale de la jeunesse" },
+    { m: 9,  d: 21, type: 'journee', ic: '🕊️', t: "Journée internationale de la paix" },
+    { m: 10, d: 1,  type: 'journee', ic: '🧓', t: "Journée internationale des personnes âgées" },
+    { m: 10, d: 10, type: 'journee', ic: '💚', t: "Journée mondiale de la santé mentale" },
+    { m: 11, d: 1,  type: 'journee', ic: '🕯️', t: "Toussaint, pensées pour nos chers disparus" },
+    { m: 11, d: 20, type: 'journee', ic: '🧸', t: "Journée internationale des droits de l'enfant" },
+    { m: 11, d: 25, type: 'journee', ic: '🧡', t: "Journée contre les violences faites aux femmes" },
+    { m: 12, d: 1,  type: 'journee', ic: '🎗️', t: "Journée mondiale de lutte contre le sida" },
+    { m: 12, d: 3,  type: 'journee', ic: '♿', t: "Journée internationale des personnes handicapées" },
+    { m: 12, d: 10, type: 'journee', ic: '⚖️', t: "Journée des droits de l'homme" },
+    { m: 12, d: 25, type: 'fete',    t: "Joyeux Noël" },
+    { m: 12, d: 31, type: 'fete',    t: "Bonne année {annee1}" }
+  ];
+
+  const dateTxt = (e) => (e.d === 1 ? '1er' : e.d) + ' ' + MOIS[e.m - 1];
+  const texte = (e) => {
+    if (e.fixe) return e.fixe;
+    const t = e.t.replace('{annee}', annee).replace('{annee1}', annee + 1);
+    return e.type === 'fete' ? t + ', le ' + dateTxt(e) + '. À toutes et à tous !' : dateTxt(e) + ' : ' + t;
+  };
+
+  // Feux d'artifice animés (pour les fêtes) : trois éclats derrière le texte
+  const fx = document.createElement('div');
+  fx.className = 'sf-fx'; fx.setAttribute('aria-hidden', 'true');
+  const COULEURS = ['#fde68a', '#fbcfe8', '#bae6fd', '#ffffff', '#fef08a', '#c4b5fd'];
+  [['12%', '0s'], ['50%', '.9s'], ['88%', '1.7s']].forEach(([gauche, retard]) => {
+    const b = document.createElement('span');
+    b.className = 'sf-burst'; b.style.left = gauche; b.style.setProperty('--d', retard);
+    for (let k = 0; k < 10; k++){
+      const i = document.createElement('i');
+      i.style.setProperty('--a', (k * 36) + 'deg');
+      i.style.setProperty('--c', COULEURS[k % COULEURS.length]);
+      b.appendChild(i);
+    }
+    fx.appendChild(b);
+  });
+  frame.insertBefore(fx, box);
+
+  // Affiche un vœu ; si le texte dépasse, il défile d'un bord à l'autre. Renvoie la durée d'affichage (ms).
+  const rendre = (e) => {
+    box.textContent = '';
+    frame.classList.toggle('fete', e.type === 'fete');
+    if (e.type !== 'fete'){
+      const ic = document.createElement('span'); ic.className = 'sf-ico'; ic.textContent = e.ic || '✨';
+      box.appendChild(ic);
+    }
+    const clip = document.createElement('div'); clip.className = 'sf-clip';
+    const s = document.createElement('span'); s.className = 'sf-txt'; s.textContent = texte(e);
+    clip.appendChild(s); box.appendChild(clip);
+    const depassement = clip.scrollWidth - clip.clientWidth;
+    if (depassement > 4){
+      s.style.setProperty('--dx', -(depassement + 12) + 'px');
+      const duree = Math.max(6, depassement / 40);
+      s.style.animationDuration = duree + 's';
+      s.classList.add('marq');
+      return duree * 2000 + 1500;
+    }
+    return 6000;
+  };
+
+  const now = new Date();
+  const liste = EVENEMENTS.filter(e => e.m === now.getMonth() + 1);
+  if (!liste.length){
+    rendre({ type: 'journee', ic: '✨', fixe: "Bonne journée à toutes et à tous" });
+  } else {
+    let k = liste.findIndex(e => e.d >= now.getDate());
+    if (k < 0) k = liste.length - 1;
+    const suivant = () => {
+      const delai = rendre(liste[k]);
+      if (liste.length > 1) setTimeout(() => { k = (k + 1) % liste.length; suivant(); }, delai);
+    };
+    suivant();
+  }
+
+  // Même hauteur que le bouton « Espace personnel » (ordinateur)
+  const caler = () => {
+    frame.style.height = '';
+    if (btn && window.innerWidth > 880) frame.style.height = btn.offsetHeight + 'px';
+  };
+  window.addEventListener('resize', caler);
+  caler();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(caler);
+})();
+
+/* ── Actualités « Santé dans le monde » : cadre défilant de gauche à droite, même hauteur que le cadre « Innovation » (À la Une) ── */
+(function(){
+  const frame = document.getElementById('santeFrame');
+  const track = document.getElementById('santeTrack');
+  if (!frame || !track) return;
+  const une = document.querySelector('#alaune .une-main');
+
+  const ITEMS = [
+    { source: "Koaci · Côte d'Ivoire", date: "24 déc. 2026", cat: "Santé maternelle", titre: "La mortalité maternelle a été divisée par deux depuis 2021", texte: "Selon l'enquête MICS 2026, elle recule de 385 à 192 décès pour 100 000 naissances vivantes, et 93 % des accouchements sont assistés par du personnel qualifié.", url: "https://www.koaci.com/index.php/article/2026/12/24/cote-divoire/sante/cote-divoire-sante-maternelle-et-infantile-la-mortalite-maternelle-chute-de-385-a-192-deces-pour-100-000-naissances-vivantes_204056.html", img: "https://www.koaci.com/assets/news/thumbnails/600/2026/12/photo_1798123913.jpg", emoji: "🤱", c1: "#fce7f3", c2: "#fbcfe8" },
+    { source: "Koaci · Côte d'Ivoire", date: "29 déc. 2026", cat: "Assurance maladie", titre: "Carte CMU exigée dans les établissements de santé dès le 1er janvier 2027", texte: "Une transition court jusqu'au 31 mars 2027. À partir du 1er avril, les assurés sans carte devront avancer leurs frais de soins.", url: "https://www.koaci.com/index.php/article/2026/12/29/cote-divoire/sante/cote-divoire-la-cmu-devient-obligatoire-dans-les-hopitaux-des-le-1er-janvier-2027-ce-quil-faut-faire_204238.html", img: "https://www.koaci.com/assets/news/thumbnails/600/2026/12/photo_1798570783.jpg", emoji: "🪪", c1: "#e0f2fe", c2: "#bae6fd" },
+    { source: "Koaci · Côte d'Ivoire", date: "9 déc. 2026", cat: "Communication en santé", titre: "Les communicateurs en santé dressent leur bilan à Yamoussoukro", texte: "La 5e rencontre présente le bilan 2026 du ministère et un plan de communication jusqu'en 2030, avec des objectifs de prévention.", url: "https://www.koaci.com/index.php/article/2026/12/09/cote-divoire/sante/cote-divoire-a-yamoussoukro-les-communicateurs-en-sante-dressent-leur-bilan-et-fixent-le-cap-pour-2030_203508.html", img: "https://www.koaci.com/assets/news/thumbnails/600/2026/12/photo_1796837620.jpeg", emoji: "📢", c1: "#ccfbf1", c2: "#99f6e4" },
+    { source: "DEPPS · Côte d'Ivoire", date: "8 déc. 2026", cat: "Santé de la femme", titre: "« Ensemble, engageons-nous pour la santé de la femme »", texte: "Le numéro 70 de la lettre hebdomadaire de la DEPPS met la santé des femmes à l'honneur.", url: "https://www.depps.sante.gouv.ci/DocPDF/INFOS%20ACTUALITES/Newsletter%200070.pdf", emoji: "👩‍⚕️", c1: "#ede9fe", c2: "#ddd6fe" },
+    { source: "Gouv.ci · Côte d'Ivoire", date: "21 déc. 2026", cat: "Police sanitaire", titre: "Onze établissements fermés à Abidjan", texte: "La Police sanitaire a fermé onze établissements, notamment pour des accouchements clandestins et un défaut d'hygiène.", url: "https://www.gouv.ci/uploads/publications/179801533295.pdf", emoji: "🚨", c1: "#fef3c7", c2: "#fde68a" },
+    { source: "OMS", date: "8 oct. 2026", cat: "Santé maternelle", titre: "Une feuille de route mondiale contre l'hypertension pendant la grossesse", texte: "L'hypertension pendant la grossesse figure parmi les principales causes de décès maternels et néonatals. L'OMS publie une feuille de route pour la combattre.", url: "https://www.who.int/fr/news", emoji: "🩺", c1: "#fee2e2", c2: "#fecaca" },
+    { source: "OMS", date: "12 oct. 2026", cat: "Santé mentale", titre: "Santé mentale : privilégier la prise en charge communautaire", texte: "L'OMS appelle à passer des soins en institution à un accompagnement au sein de la communauté.", url: "https://www.who.int/fr/news", emoji: "🧠", c1: "#f0fdfa", c2: "#ccfbf1" },
+    { source: "OMS · Journée mondiale", date: "7 avril 2026", cat: "Journée mondiale de la santé", titre: "« Unissons-nous pour la santé. Soutenons la science. »", texte: "Thème de la Journée mondiale de la santé 2026, qui lance une campagne d'un an sur la science au service de la santé de tous.", url: "https://www.who.int/fr/news-room/events/8", emoji: "🔬", c1: "#e0e7ff", c2: "#c7d2fe" },
+    { source: "International Health Policies", date: "11 déc. 2026", cat: "Couverture sanitaire universelle", titre: "Journée de la couverture sanitaire universelle : des soins abordables, ici et maintenant", texte: "Le 12 décembre 2026, la journée mondiale met l'accent sur l'accès à des soins de santé abordables.", url: "https://www.internationalhealthpolicies.org/wp-content/uploads/2026/12/IHPn910-fr-FR.pdf", emoji: "🌍", c1: "#dcfce7", c2: "#bbf7d0" },
+    { source: "International Health Policies", date: "11 déc. 2026", cat: "Résistance aux antimicrobiens", titre: "Abuja accueille une conférence mondiale sur la résistance aux antimicrobiens", texte: "Réunie du 6 au 8 décembre 2026, la conférence ministérielle de haut niveau est une première pour un pays africain.", url: "https://www.internationalhealthpolicies.org/wp-content/uploads/2026/12/IHPn910-fr-FR.pdf", emoji: "💊", c1: "#ede9fe", c2: "#ddd6fe" },
+    { source: "Ministère de la Santé · France", date: "15 déc. 2026", cat: "Nutrition", titre: "Charte d'engagements du PNNS : six nouvelles organisations signataires", texte: "Ces organisations rejoignent le Programme national nutrition santé pour soutenir une alimentation favorable à la santé.", url: "https://sante.gouv.fr/presse-actualites", emoji: "🥗", c1: "#ecfccb", c2: "#d9f99d" },
+    { source: "Ministère de la Santé · France", date: "18 sept. 2026", cat: "Crises sanitaires", titre: "Renforcer durablement la préparation de la France aux crises sanitaires", texte: "Le plan d'action PHEPA, issu d'une évaluation européenne, structure des actions sur neuf mois pour mieux anticiper les crises.", url: "https://sante.gouv.fr/sites/sante-gouv/files/2026-10/phepa_france_2026_moh.pdf", emoji: "🛡️", c1: "#e0f2fe", c2: "#bae6fd" }
+  ];
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const carte = (it, copie) => {
+    const image = it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+    return `<article class="sn-item"${copie ? ' aria-hidden="true"' : ''}>` +
+      `<div class="sn-img" style="background:linear-gradient(140deg,${it.c1},${it.c2})"><span aria-hidden="true">${esc(it.emoji)}</span>${image}</div>` +
+      `<div class="sn-body"><div class="sn-src">${esc(it.source)} · ${esc(it.date)}</div>` +
+      `<div class="sn-title">${esc(it.titre)}</div><div class="sn-text">${esc(it.texte)}</div>` +
+      `<div class="sn-foot"><span>${esc(it.cat)}</span><a href="${esc(it.url)}" target="_blank" rel="noopener"${copie ? ' tabindex="-1"' : ''}>Lire sur le site →</a></div>` +
+      `</div></article>`;
+  };
+  // Deux séries identiques : le défilement boucle sans saut
+  track.innerHTML = ITEMS.map(it => carte(it, false)).join('') + ITEMS.map(it => carte(it, true)).join('');
+  track.style.setProperty('--dur', (ITEMS.length * 9) + 's');
+
+  // Même hauteur et largeur que le cadre « Innovation »
+  const caler = () => { if (une) frame.style.height = une.offsetHeight + 'px'; };
+  window.addEventListener('resize', caler);
+  caler();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(caler);
 })();
 </script>
 </body>

@@ -257,17 +257,17 @@ h2.title{font-size:clamp(1.7rem,3.4vw,2.5rem);letter-spacing:-.03em;line-height:
 .news-body .foot a{color:var(--teal-700);font-weight:700}
 
 /* ════════════════ AGENDA ════════════════ */
-.agenda{display:flex;flex-direction:column;gap:14px}
-.ag-item{display:grid;grid-template-columns:96px 1fr auto;gap:22px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px;transition:.2s;box-shadow:var(--shadow-sm)}
+.agenda{display:flex;flex-direction:column;gap:10px}
+.ag-item{display:grid;grid-template-columns:96px 1fr auto;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 20px;transition:.2s;box-shadow:var(--shadow-sm)}
 .ag-item:hover{border-color:var(--teal);box-shadow:var(--shadow);transform:translateX(4px)}
 .ag-date{text-align:center;border-right:1px solid var(--line);padding-right:20px}
-.ag-date .d{font-size:1.7rem;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--teal-700)}
+.ag-date .d{font-size:1.4rem;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--teal-700)}
 .ag-date .m{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-top:4px}
-.ag-info h4{font-size:1.03rem;font-weight:700;letter-spacing:-.015em;margin-bottom:4px;color:var(--ink)}
+.ag-info h4{font-size:1.03rem;font-weight:700;letter-spacing:-.015em;margin-bottom:2px;color:var(--ink)}
 .ag-info .det{display:flex;gap:16px;font-size:.83rem;color:var(--muted);flex-wrap:wrap}
 .ag-info .det span{display:inline-flex;align-items:center;gap:6px;text-align:left}
 .ag-tag{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:6px 13px;border-radius:20px;background:var(--teal-50);color:var(--teal-700);border:1px solid var(--teal-100);white-space:nowrap;text-align:left}
-@media(max-width:700px){.ag-item{grid-template-columns:64px 1fr;gap:16px;padding:18px}.ag-tag{grid-column:2;justify-self:start}.ag-date{border-right:none;padding-right:0}}
+@media(max-width:700px){.ag-item{grid-template-columns:64px 1fr;gap:12px;padding:10px 14px}.ag-tag{grid-column:2;justify-self:start}.ag-date{border-right:none;padding-right:0}}
 
 /* ════════════════ VISIO ════════════════ */
 .visio-band{border-radius:26px;padding:56px 44px;position:relative;overflow:hidden;background:linear-gradient(150deg,#0b3b38 0%,#0a2230 55%,#0a1a1f 100%);color:#fff;box-shadow:var(--shadow-lg)}
@@ -807,7 +807,7 @@ img,video,iframe,svg{max-width:100%}
 @media(max-width:1000px){.vroom-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:560px){.vroom-grid{grid-template-columns:1fr!important}}
 /* ── 2 cases images avec défilement ── */
-.duo{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px!important;grid-auto-rows:auto!important}
+.duo{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;grid-auto-rows:auto!important}
 .slot{min-width:0}
 .stk{display:grid}
 .stk>*{grid-area:1/1;min-width:0;transition:opacity .9s ease,transform .9s ease,visibility .9s}
@@ -1152,6 +1152,54 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
 .duo-ph{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;font-size:3rem;color:#000;font-weight:700;font-size:1rem}
 .duo-ph{font-size:3rem;font-weight:400}
 @media(max-width:880px){.duo{grid-template-columns:1fr}.duo-left,.duo-right{height:240px}}
+/* Cadres après le héros : plus grands, marge de séparation */
+.duo{margin-top:8px!important}
+.duo-left,.duo-right{height:clamp(300px,36vw,440px)}
+@media(max-width:880px){.duo-left,.duo-right{height:240px}}
+/* Fenêtre « Salle réservée au personnel » : défilement vertical si le contenu dépasse l'écran */
+#accModal{overflow-y:auto}
+.nl-box{max-width:460px}
+.nl-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#accModal .acc-box{margin:auto;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain}
+/* Bouton « Espace personnel » sous les deux cadres : plus bas */
+.duo-rdv{max-width:1200px;margin:22px auto 0;padding:0 clamp(16px,4vw,48px)}
+.duo-rdv .hero-rdv-btn{margin-top:0;width:100%;padding:8px 16px;border-radius:14px;gap:10px}
+.duo-rdv .hr-ico{width:30px;height:30px;font-size:1rem;border-radius:9px}
+.duo-rdv .hr-txt{display:flex;flex-direction:row;align-items:baseline;gap:10px;flex-wrap:wrap}
+.duo-rdv .hr-txt strong{font-size:.92rem}
+.duo-rdv .hr-txt small{font-size:.74rem}
+.duo-rdv .hr-arrow{font-size:1.1rem}
+/* ── Héros compact : hauteur réduite, sans espaces vides entre les lignes ── */
+.hero{padding:14px 0 0!important}
+.hero-photo .hp-frame{aspect-ratio:16/10!important}
+.hero .eyebrow{margin-bottom:6px!important}
+.hero h1{margin-bottom:8px!important;line-height:1.02!important}
+.hero p.lead{line-height:1.3!important;margin-top:0!important}
+.hero-stats{margin-top:12px!important;gap:4px 24px!important}
+.hero-stats .st .n{line-height:1.05}
+.hero-stats .st .l{line-height:1.2}
+@media(max-width:640px){.hero-stats{gap:4px 16px!important}}
+
+/* ── Accueil : seulement les deux cadres sous le texte, sans photo au-dessus ── */
+.hero-photo{display:none!important}
+.hero-grid{grid-template-columns:1fr!important}
+
+/* ── Bordures dégradées colorées sur tous les cadres blancs ── */
+:root{--frame-grad:linear-gradient(135deg,#0d9488 0%,#38bdf8 28%,#8b5cf6 52%,#ec4899 76%,#f59e0b 100%)}
+.personnel-intro,.staff-card,.une-card,.news-card,.ag-item,.faq-item,.form-card,.rdv-card,.rdv-ask,
+.map-card,.bb-card,.c-line,.rv-card,.admin-card,.admin-login-card,.acc-box{
+  border:2px solid transparent!important;
+  background-color:transparent!important;
+  background-image:linear-gradient(#fff,#fff),var(--frame-grad)!important;
+  background-origin:padding-box,border-box!important;
+  background-clip:padding-box,border-box!important;
+}
+.doctor-photo-wrap{
+  border:6px solid transparent!important;
+  background-image:linear-gradient(160deg,#0f3b38,#0a1e2e),var(--frame-grad)!important;
+  background-origin:padding-box,border-box!important;
+  background-clip:padding-box,border-box!important;
+}
 /* ── Aurore : photos à l'échelle, cliquables ── */
 .bb-photo{aspect-ratio:4/3!important;background-size:cover!important;background-repeat:no-repeat!important;background-position:center!important;cursor:zoom-in}
 /* ── Portail : défilement vertical pour que tous les champs soient visibles ── */
@@ -1286,11 +1334,6 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
         <span>📍 14 avenue des Tilleuls, 75012 Paris</span>
         <span>🕐 Accueil 8h – 19h · Sam. 9h – 13h</span>
       </div>
-      <div class="topbar-right">
-        <a href="#contact">Nous contacter</a>
-        <a href="#" id="navVisio">🎥 Visio du personnel</a>
-        <a href="#visio">Téléconsultation</a>
-      </div>
     </div>
   </div>
 
@@ -1347,10 +1390,6 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
 <main>
 
 <!-- ══════════ HERO ══════════ -->
-<section class="duo" id="duo" aria-label="Photos de la clinique">
-  <div class="duo-left" id="duoLeft"><div class="duo-ph">🏥<br>Photos de la clinique</div></div>
-  <div class="duo-right" id="duoRight"><div class="duo-ph" id="duoRightPh">🏥<br>Photo de la clinique</div></div>
-</section>
 <section class="hero" id="accueil">
   <div class="wrap hero-grid">
     <div class="reveal">
@@ -1361,9 +1400,20 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
     </div>
 
     <div class="hero-photo reveal"><div class="hp-frame" id="hpFrame"><div class="hp-ph"><span>🏥</span><strong>Photo de la clinique</strong><small>À ajouter depuis l'administration</small></div></div>
-    <button type="button" class="hero-rdv-btn" id="rdvViewHero"><span class="hr-ico">👥</span><span class="hr-txt"><strong>Espace personnel</strong><small>Accès réservé au personnel</small></span><span class="hr-arrow">→</span></button></div>
+    </div>
   </div>
 </section>
+
+<!-- ══════════ DEUX GRANDS CADRES (après le héros) ══════════ -->
+<section class="duo" id="duo" aria-label="Photos de la clinique">
+  <div class="duo-left" id="duoLeft"><div class="duo-ph">🏥<br>Photos de la clinique</div></div>
+  <div class="duo-right" id="duoRight"><div class="duo-ph" id="duoRightPh">🏥<br>Photo de la clinique</div></div>
+</section>
+
+<!-- ══════════ ESPACE PERSONNEL (sous les cadres) ══════════ -->
+<div class="duo-rdv">
+  <button type="button" class="hero-rdv-btn" id="rdvViewHero"><span class="hr-ico">👥</span><span class="hr-txt"><strong>Espace personnel</strong><small>Accès réservé au personnel</small></span><span class="hr-arrow">→</span></button>
+</div>
 
 <!-- ══════════ MOT DU DOCTEUR ══════════ -->
 <section class="section" id="motdocteur">
@@ -1409,7 +1459,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
   <div class="wrap">
     <div class="section-head reveal">
       <div><div class="eyebrow"><svg class="eyebrow-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>Actualités</div><h2 class="title">La vie de la clinique</h2><p class="lead">Informations pratiques, innovations médicales et nouvelles de nos équipes.</p></div>
-      <a href="#" class="btn outline">S'abonner à la newsletter</a>
+      <button type="button" class="btn outline" id="nlOpen">S'abonner à la newsletter</button>
     </div>
     <div class="news-grid" id="newsGrid"></div>
   </div>
@@ -1615,7 +1665,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
         <p class="about" id="footerAbout"></p>
       </div>
       <div><h5>La clinique</h5><ul id="footerCol1"></ul></div>
-      <div><h5>Patientes</h5><ul id="footerCol2"></ul></div>
+      <div><h5>Patientes &amp; patients</h5><ul id="footerCol2"></ul></div>
       <div><h5>Professionnels</h5><ul id="footerCol3"></ul></div>
     </div>
     <div class="f-bottom">
@@ -1753,6 +1803,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
         <button class="admin-tab" data-tab="agenda">Agenda</button>
         <button class="admin-tab" data-tab="galerie">Galerie</button>
         <button class="admin-tab" data-tab="patients">Patients</button>
+        <button class="admin-tab" data-tab="newsletter">Newsletter</button>
         <button class="admin-tab" data-tab="rdv">Rendez-vous</button>
         <button class="admin-tab" data-tab="photoclinique">Photo clinique</button>
         <button class="admin-tab" data-tab="aurore">Aurore</button>
@@ -1910,6 +1961,14 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
         </div>
       </div>
 
+      <div class="admin-panel" id="panel-newsletter">
+        <div class="admin-card">
+          <div class="admin-card-head"><h3>Newsletter : inscrits</h3></div>
+          <p class="admin-sub">Personnes inscrites à la newsletter depuis le site, avec leur consentement. Vous pouvez exporter la liste ou retirer une adresse à sa demande.</p>
+          <div class="pa-row"><button class="btn outline small" id="nlAdminRefresh" type="button">📋 Afficher les inscrits</button><button class="btn outline small" id="nlAdminCsv" type="button">⬇ Exporter (CSV)</button><span id="nlAdminCount" style="font-size:.85rem;color:var(--muted);align-self:center"></span></div>
+          <div id="nlAdminList" style="margin-top:12px"></div>
+        </div>
+      </div>
       <div class="admin-panel" id="panel-agenda">
         <div class="admin-card">
           <div class="admin-card-head"><h3>Agenda</h3><button class="btn primary small" id="addAgenda">+ Ajouter</button></div>
@@ -2236,9 +2295,36 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
 <button type="button" class="fab-r wa" id="waFab" aria-label="WhatsApp" title="Écrire sur WhatsApp">💬</button>
 <button type="button" class="fab-r down" id="dnFab" aria-label="Bas de page" title="Bas de page">↓</button>
 <button type="button" class="fab-r up" id="upFab" aria-label="Haut de page" title="Haut de page">↑</button>
+<div class="acc-modal" id="nlModal" role="dialog" aria-modal="true" aria-label="Newsletter"><div class="acc-box nl-box">
+  <button type="button" class="acc-x" id="nlClose" aria-label="Fermer">✕</button>
+  <div id="nlForm">
+    <h3 style="margin-bottom:6px">📰 Newsletter de la clinique</h3>
+    <p class="admin-sub">Recevez les actualités de la clinique et ses prochains rendez-vous. Vous pouvez vous désabonner à tout moment.</p>
+    <form id="nlFormEl" novalidate>
+      <div class="f-field"><label for="nl-name">Prénom (facultatif)</label><input id="nl-name" maxlength="60" autocomplete="given-name" /></div>
+      <div class="f-field"><label for="nl-mail">E-mail</label><input id="nl-mail" type="email" maxlength="120" autocomplete="email" /></div>
+      <div class="nl-hp" aria-hidden="true"><label>Ne pas remplir ce champ<input id="nl-website" tabindex="-1" autocomplete="off" /></label></div>
+      <label class="rd-consent"><input type="checkbox" id="nl-ok" /><span>J'accepte de recevoir la newsletter de la clinique par e-mail et que mon adresse soit enregistrée à cette seule fin.</span></label>
+      <button type="submit" class="btn primary" id="nlSubmit" style="width:100%">Je m'abonne</button>
+    </form>
+    <p class="f-note">🔒 Votre adresse n'est utilisée que pour la newsletter et n'est jamais revendue.</p>
+  </div>
+  <div id="nlDone" hidden><h3 style="margin-bottom:6px">✅ Merci !</h3><p class="admin-sub" id="nlDoneMsg"></p></div>
+</div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+/* ═══ MODE TEST LOCAL — PROVISOIRE ═══
+   Actif uniquement quand la page est ouverte depuis l'ordinateur (fichier local ou localhost).
+   Sur le site publié, cette option est inactive. À SUPPRIMER avant la mise en ligne. */
+const DEV_LOCAL = false;  /* version en ligne : mots de passe obligatoires */
+if (DEV_LOCAL){
+  const b = document.createElement('div');
+  b.id = 'devBadge';
+  b.textContent = '🛠 Mode test local (provisoire) : accès sans mot de passe';
+  b.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;background:#b91c1c;color:#fff;font:700 12px system-ui,sans-serif;padding:7px 12px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none';
+  document.body.appendChild(b);
+}
 /* ═══════════════════════════════════════════════════════════
    HOPE ROAD HOSPITAL — Clinique de Gynécologie & Soins Divers
    Synchronisation cloud + sauvegarde/restauration
@@ -2248,7 +2334,7 @@ const $ = (id) => document.getElementById(id);
 const CLOUD_URL = '';   // ex. https://abcdefgh.supabase.co
 const CLOUD_KEY = '';   // clé « anon public » (Project Settings → API)
 /* ═════════════════════════════════════════════════════════════════════════════════════════════ */
-const OTP_ENABLED = false;   // passez à true APRÈS avoir déployé les fonctions Supabase (dossier supabase/functions)
+const OTP_ENABLED = false;   // passez à true APRÈS avoir configuré WhatsApp dans Netlify (WHATSAPP_TOKEN, WHATSAPP_PHONE_ID, WHATSAPP_OTP_TEMPLATE)
 const JAAS_APP_ID = 'vpaas-magic-cookie-fef1481c765e4668b97ec3e20b0099ff'; // identifiant JaaS (8x8) — ce n'est pas la clé privée
 const JITSI_DOMAIN = '8x8.vc';   // serveur JaaS utilisé pour les salles (voir l'aide si la vidéo ne démarre pas)
 /* Le mot de passe administrateur n'est plus dans la page : il est vérifié par le serveur (/api/sync/login). */
@@ -2379,12 +2465,12 @@ const DEFAULT_DATA = {
       { t: 'Actualités', h: '#actualites' }, { t: 'Agenda', h: '#agenda' }
     ],
     col2: [
-      { t: 'Téléconsultation', h: '#visio' }, { t: 'Prendre rendez-vous', h: '#contact' },
-      { t: 'Espace patiente', h: '#' }, { t: 'Urgences 24/7', h: '#' }
+      { t: 'Téléconsultation', h: '#visio' }, { t: 'Prendre rendez-vous', h: '#rdv' },
+      { t: 'Espace patiente', h: '#patient' }, { t: 'Urgences 24/7', h: '#contact' }
     ],
     col3: [
       { t: 'Réunion de service', h: '#visio' }, { t: 'Téléexpertise', h: '#visio' },
-      { t: 'Rejoindre l\'équipe', h: '#' }, { t: 'Contact presse', h: '#contact' }
+      { t: 'Rejoindre l\'équipe', h: '#personnel' }, { t: 'Contact presse', h: '#contact' }
     ],
     legal: [
       { t: 'Mentions légales', h: '#' }, { t: 'Politique de confidentialité', h: '#' }, { t: 'Accessibilité', h: '#' }
@@ -3034,6 +3120,7 @@ const adminOverlay = $('adminOverlay'), adminLogin = $('adminLogin'), adminApp =
 let adminAuthed = false, adminDraft = null;
 
 $('adminFab').addEventListener('click', () => {
+  if (DEV_LOCAL && !adminAuthed){ adminAuthed = true; adminDraft = deepClone(DATA); buildAdminUI(); }
   adminOverlay.classList.add('open');
   document.body.style.overflow = 'hidden';
   if (adminAuthed){ adminLogin.style.display = 'none'; adminApp.style.display = 'block'; }
@@ -3053,6 +3140,7 @@ $('adminPassword').addEventListener('keydown', e => { if (e.key === 'Enter') try
 let loginFails = 0, lockUntil = 0;
 /* Vérifie un mot de passe auprès du serveur. Retour : 'ok' | 'bad' | 'down' */
 async function serverPasswordCheck(pass){
+  if (DEV_LOCAL) return 'ok';
   try {
     const res = await fetch(`${CLOUD_CONFIG.BASE_URL}/login`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pass })
@@ -3515,6 +3603,45 @@ renderSite();
 document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 initCloudSync();
 
+/* ═══════════════ NEWSLETTER : liste des inscrits (administration) ═══════════════ */
+let nlSubs = [];
+function renderNlList(){
+  const box = $('nlAdminList'); box.innerHTML = '';
+  $('nlAdminCount').textContent = nlSubs.length + ' inscrit(s)';
+  if (!nlSubs.length){ box.innerHTML = '<small>Aucun inscrit pour le moment.</small>'; return; }
+  nlSubs.forEach(sub => {
+    const row = document.createElement('div'); row.className = 'admin-item';
+    const label = document.createElement('span');
+    label.textContent = (sub.name ? sub.name + ' — ' : '') + sub.email + ' · consentement le ' + new Date(sub.consentAt).toLocaleDateString('fr-FR') + (sub.source ? ' · ' + sub.source : '');
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn outline small'; btn.textContent = 'Retirer';
+    btn.addEventListener('click', async () => {
+      if (!confirm('Retirer ' + sub.email + ' de la newsletter ?')) return;
+      const token = getSyncToken(true); if (!token) return;
+      let res = null;
+      try { res = await fetch(`${CLOUD_CONFIG.BASE_URL}/newsletter-remove`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ email: sub.email }) }); } catch(e){}
+      if (!res || !res.ok){ if (res && res.status === 401) forgetSyncToken(); toast('Suppression impossible.'); return; }
+      nlSubs = nlSubs.filter(x => x.email !== sub.email); renderNlList(); toast('Adresse retirée de la newsletter.');
+    });
+    row.append(label, btn); box.appendChild(row);
+  });
+}
+async function loadNewsletterList(){
+  const token = getSyncToken(true); if (!token) return;
+  const box = $('nlAdminList'); box.innerHTML = '<small>Chargement…</small>';
+  let res = null;
+  try { res = await fetch(`${CLOUD_CONFIG.BASE_URL}/newsletter-list`, { headers: { 'Authorization': 'Bearer ' + token } }); } catch(e){}
+  if (!res || !res.ok){ if (res && res.status === 401) forgetSyncToken(); box.innerHTML = '<small>Impossible de charger la liste.</small>'; return; }
+  nlSubs = (await res.json()).subscribers || [];
+  renderNlList();
+}
+$('nlAdminRefresh').addEventListener('click', loadNewsletterList);
+$('nlAdminCsv').addEventListener('click', () => {
+  if (!nlSubs.length){ toast('Affichez d\'abord la liste des inscrits.'); return; }
+  const q = x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';
+  const lines = [['Nom', 'E-mail', 'Date de consentement', 'Source'].map(q).join(';')].concat(nlSubs.map(sub => [sub.name, sub.email, sub.consentAt, sub.source].map(q).join(';')));
+  download('newsletter_inscrits.csv', '\ufeff' + lines.join('\n'), 'text/csv;charset=utf-8');
+});
+
 /* Synchronisation : à l'ouverture, toutes les 20 s, au retour sur la page et à la reconnexion */
 async function cloudSync(){
   if (!CLOUD_ENABLED) return;
@@ -3579,6 +3706,34 @@ function showAccess(tab){
   setTimeout(() => $(tab === 'host' ? 'accPass' : 'accCode').focus(), 50);
 }
 function closeAccess(){ $('accModal').classList.remove('open'); $('accPass').value = ''; }
+/* ═══════════════ NEWSLETTER : inscription volontaire uniquement ═══════════════ */
+let nlLastSent = 0;
+function openNewsletter(){ $('nlModal').classList.add('open'); $('nlForm').hidden = false; $('nlDone').hidden = true; setTimeout(() => $('nl-name').focus(), 50); }
+function closeNewsletter(){ $('nlModal').classList.remove('open'); }
+function showNlDone(msg){ $('nlForm').hidden = true; $('nlDone').hidden = false; $('nlDoneMsg').textContent = msg; $('nlFormEl').reset(); }
+$('nlOpen').addEventListener('click', openNewsletter);
+$('nlClose').addEventListener('click', closeNewsletter);
+$('nlModal').addEventListener('click', e => { if (e.target === $('nlModal')) closeNewsletter(); });
+$('nlFormEl').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if ($('nl-website').value) return;                       /* champ piège rempli : c'est un robot */
+  if (Date.now() - nlLastSent < 30000){ toast('Merci de patienter quelques secondes avant de réessayer.'); return; }
+  const name = $('nl-name').value.trim().slice(0, 60);
+  const mail = $('nl-mail').value.trim().toLowerCase().slice(0, 120);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){ toast('E-mail invalide.'); return; }
+  if (!$('nl-ok').checked){ toast('Cochez la case de consentement pour vous abonner.'); return; }
+  const btn = $('nlSubmit'); btn.disabled = true;
+  const r = await apiPost('newsletter-subscribe', { name, email: mail, consent: true, source: 'site' });
+  btn.disabled = false; nlLastSent = Date.now();
+  if (r.status === 200 || r.status === 201){ showNlDone('Votre inscription est enregistrée. Merci !'); return; }
+  /* Serveur indisponible : on ouvre un e-mail prérempli, que la personne envoie elle-même. */
+  const mailItem = (DATA.contact.items || []).find(i => i.icon === 'mail');
+  const to = mailItem && /\S+@\S+/.test(mailItem.v) ? mailItem.v.trim() : '';
+  if (!to){ toast('Inscription momentanément indisponible. Réessayez plus tard.'); return; }
+  const body = 'Je souhaite m\'abonner à la newsletter.\nNom : ' + (name || 'non renseigné') + '\nE-mail : ' + mail;
+  window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('[Hope Road Hospital] Inscription newsletter') + '&body=' + encodeURIComponent(body);
+  showNlDone('Votre application e-mail s\'ouvre : envoyez le message pour finaliser votre inscription.');
+});
 /* Texte comparable : sans accents, sans ponctuation, en minuscules. */
 function normKey(x){ return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/gi, '').toLowerCase(); }
 /* Retourne la fiche du personnel enregistré dont le matricule et le nom correspondent, sinon null. */
@@ -3593,7 +3748,7 @@ function findRegisteredStaff(mat, name){
   }
   return null;
 }
-async function localRoleCheck(role, pass){ if (role === 'admin') return (await serverPasswordCheck(pass)) === 'ok'; const x = await sha256(pass); return x === (role === 'staff' ? PERSONNEL_HASH : DOCTOR_HASH); }
+async function localRoleCheck(role, pass){ if (DEV_LOCAL) return true; if (role === 'admin') return (await serverPasswordCheck(pass)) === 'ok'; const x = await sha256(pass); return x === (role === 'staff' ? PERSONNEL_HASH : DOCTOR_HASH); }
 function openCall(mode){
   if (call.active){ $('callOverlay').classList.add('open'); document.body.style.overflow = 'hidden'; return; }
   accMode = mode;
@@ -4041,6 +4196,7 @@ function setLogMsg(t){ $('spLogMsg').textContent = t; }
 function setInfoMsg(t){ $('spInfoMsg').textContent = t; }
 function lockRegPwd(lock){ ['spRegPwd', 'spRegPwd2', 'spRegBtn'].forEach(id => $(id).disabled = lock); }
 function openPortal(kind){
+  if (DEV_LOCAL && !spSession){ openRdvStaff(true); return; }
   $('staffPortal').classList.add('open');
   if (spSession){ spShowApp(); return; }
   $('spApp').hidden = true; $('spEntry').hidden = false;
@@ -4170,12 +4326,13 @@ function openPhotoLb(src){
 /* Diaporama de gauche : les photos de la galerie glissent de la gauche vers la droite */
 var duoIdx = 0, duoTimer = null;
 function renderDuo(){
-  const photos = (DATA.gallery || []).map(g => g.photo).filter(Boolean);
+  const photos = [...(DATA.galerie || []), ...(DATA.news || []), ...(DATA.aurore || [])]
+    .map(x => x && x.photo).filter(Boolean).filter((p, i, a) => a.indexOf(p) === i);
   const left = $('duoLeft'), right = $('duoRight');
   $('hpFrame').hidden = !DATA.heroPhoto;
-  $('duo').hidden = !photos.length && !DATA.heroPhoto;
-  right.hidden = !DATA.heroPhoto;
-  left.hidden = !photos.length;
+  $('duo').hidden = false;   /* les deux cadres restent toujours visibles, avec leur texte de remplacement si aucune photo */
+  right.hidden = false;
+  left.hidden = false;
   if (DATA.heroPhoto){ right.style.backgroundImage = 'url(' + JSON.stringify(DATA.heroPhoto) + ')'; right.style.backgroundSize = 'cover'; right.style.backgroundPosition = 'center'; $('duoRightPh').hidden = true; }
   else { right.style.backgroundImage = ''; $('duoRightPh').hidden = false; }
   left.innerHTML = '';
@@ -5349,6 +5506,7 @@ const Cloud = {
   }
 };
 async function staffCheck(email, pass, role){
+  if (DEV_LOCAL) return true;
   if (Cloud.on()){ if (!email){ toast('Saisissez votre e-mail.'); return false; } return await Cloud.login(email.trim(), pass); }
   if (role === 'admin') return (await serverPasswordCheck(pass)) === 'ok';
   const x = await sha256(pass);
@@ -5502,14 +5660,12 @@ $('adm-mapFind').addEventListener('click', async () => {
   } catch(e){ st.textContent = '⚠ Recherche impossible : vérifiez la connexion internet.'; }
 });
 
-/* ═══════════════ MODE CODE PAR MESSAGE (WhatsApp / SMS) — fonctions Supabase ═══════════════ */
-const OTP_ON = !!(OTP_ENABLED && CLOUD_URL && CLOUD_KEY);
+/* ═══════════════ MODE CODE PAR MESSAGE (WhatsApp / SMS) — fonctions Netlify (sync.mjs) ═══════════════ */
+const OTP_ON = !!OTP_ENABLED;
 async function callFn(name, body){
-  try {
-    const r = await fetch(CLOUD_URL + '/functions/v1/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLOUD_KEY, Authorization: 'Bearer ' + CLOUD_KEY }, body: JSON.stringify(body) });
-    let j = {}; try { j = await r.json(); } catch(e){}
-    return { status: r.status, ok: r.ok && j.ok !== false, data: j };
-  } catch(e){ return { status: 0, ok: false, data: { error: 'network', message: 'Connexion impossible. Vérifiez internet et réessayez.' } }; }
+  const r = await apiPost(name, body);
+  if (r.status === 0) return { status: 0, ok: false, data: { error: 'network', message: 'Connexion impossible. Vérifiez internet et réessayez.' } };
+  return { status: r.status, ok: r.status >= 200 && r.status < 300 && r.data.ok !== false, data: r.data };
 }
 function coolDown(btn, secs, label){
   btn.disabled = true; let n = secs; const t = setInterval(() => { n--; btn.textContent = n > 0 ? label + ' (' + n + ' s)' : label; if (n <= 0){ clearInterval(t); btn.disabled = false; } }, 1000);

@@ -258,16 +258,16 @@ h2.title{font-size:clamp(1.7rem,3.4vw,2.5rem);letter-spacing:-.03em;line-height:
 
 /* ════════════════ AGENDA ════════════════ */
 .agenda{display:flex;flex-direction:column;gap:10px}
-.ag-item{display:grid;grid-template-columns:96px 1fr auto;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 20px;transition:.2s;box-shadow:var(--shadow-sm)}
+.ag-item{display:grid;grid-template-columns:96px 1fr auto;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:7px 18px;transition:.2s;box-shadow:var(--shadow-sm)}
 .ag-item:hover{border-color:var(--teal);box-shadow:var(--shadow);transform:translateX(4px)}
 .ag-date{text-align:center;border-right:1px solid var(--line);padding-right:20px}
 .ag-date .d{font-size:1.4rem;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--teal-700)}
-.ag-date .m{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-top:4px}
-.ag-info h4{font-size:1.03rem;font-weight:700;letter-spacing:-.015em;margin-bottom:2px;color:var(--ink)}
-.ag-info .det{display:flex;gap:16px;font-size:.83rem;color:var(--muted);flex-wrap:wrap}
+.ag-date .m{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-top:2px}
+.ag-info h4{font-size:1.03rem;font-weight:700;letter-spacing:-.015em;line-height:1.3;margin-bottom:0;color:var(--ink)}
+.ag-info .det{display:flex;gap:16px;font-size:.83rem;line-height:1.3;color:var(--muted);flex-wrap:wrap}
 .ag-info .det span{display:inline-flex;align-items:center;gap:6px;text-align:left}
 .ag-tag{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:6px 13px;border-radius:20px;background:var(--teal-50);color:var(--teal-700);border:1px solid var(--teal-100);white-space:nowrap;text-align:left}
-@media(max-width:700px){.ag-item{grid-template-columns:64px 1fr;gap:12px;padding:10px 14px}.ag-tag{grid-column:2;justify-self:start}.ag-date{border-right:none;padding-right:0}}
+@media(max-width:700px){.ag-item{grid-template-columns:64px 1fr;gap:12px;padding:6px 12px}.ag-tag{grid-column:2;justify-self:start}.ag-date{border-right:none;padding-right:0}}
 
 /* ════════════════ VISIO ════════════════ */
 .visio-band{border-radius:26px;padding:56px 44px;position:relative;overflow:hidden;background:linear-gradient(150deg,#0b3b38 0%,#0a2230 55%,#0a1a1f 100%);color:#fff;box-shadow:var(--shadow-lg)}
@@ -345,7 +345,7 @@ footer{background:var(--ink);color:#9fb3b0;padding:64px 0 0;margin-top:0}
 footer .brand-text{display:flex;flex-direction:column;line-height:1.1}
 footer .brand-name{color:#fff;font-size:1.32rem;font-weight:800;letter-spacing:-.03em}
 footer .brand-sub{color:#7e9a96;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700;margin-top:2px;white-space:nowrap;text-align:left}
-footer h5{color:#fff;font-size:.8rem;text-transform:uppercase;letter-spacing:.13em;font-weight:800;margin-bottom:18px;text-align:left}
+footer h5{color:#fff;font-size:.8rem;text-transform:uppercase;letter-spacing:.13em;font-weight:800;margin-bottom:18px;text-align:left;white-space:nowrap}
 footer ul{list-style:none;display:flex;flex-direction:column;gap:11px}
 footer ul a{font-size:.9rem;transition:.18s;text-align:left}
 footer ul a:hover{color:var(--teal-100);padding-left:4px}
@@ -1345,11 +1345,11 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
 @keyframes sfMarq{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(var(--dx))}}
 @media(prefers-reduced-motion:reduce){.sf-burst i,.sf-txt.marq{animation:none}.sf-burst i{opacity:0}}
 
-/* ══ Actualités : « Santé dans le monde » — cadre défilant de gauche à droite (même hauteur et largeur que « Innovation ») ══ */
+/* ══ Actualités : « Santé dans le monde » — cadre défilant de droite à gauche (même hauteur et largeur que « Innovation ») ══ */
 .sante-monde{margin-top:64px}
 .sante-head{margin-bottom:22px}
 .sante-frame{position:relative;width:100%;height:260px;overflow:hidden;border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--frame-grad) border-box;border-radius:var(--radius);box-shadow:var(--shadow)}
-.sante-track{position:absolute;inset:0;display:flex;width:max-content;animation:santeDefile var(--dur,90s) linear infinite}
+.sante-track{position:absolute;inset:0;display:flex;width:max-content;animation:santeDefileInv var(--dur,90s) linear infinite}
 .sante-frame:hover .sante-track{animation-play-state:paused}
 .sn-item{flex:0 0 430px;display:flex;margin:14px 9px;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-sm)}
 .sn-img{position:relative;flex:0 0 40%;display:grid;place-items:center;font-size:2.4rem;overflow:hidden}
@@ -1362,7 +1362,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
 .sn-foot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sn-foot a{flex-shrink:0;color:var(--teal-700);font-weight:800;text-decoration:none}
 .sn-foot a:hover{text-decoration:underline}
-@keyframes santeDefile{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@keyframes santeDefileInv{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(max-width:640px){.sn-item{flex-basis:320px}}
 @media(prefers-reduced-motion:reduce){.sante-track{animation:none}}
 
@@ -1376,6 +1376,17 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
 .contact-coords .c-line{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
 .contact-coords .c-line+.c-line{border-top:1px solid var(--teal-100)!important;padding-top:22px!important}
 .contact-form-title{font-size:1.15rem;font-weight:800;color:#000;margin:0 0 18px;text-align:left}
+/* ── Cadenas « nouveau mot de passe » du personnel ── */
+.staff-lock{min-width:42px;font-size:1.05rem;line-height:1}
+.spw-overlay{position:fixed;inset:0;z-index:10000;background:rgba(2,24,24,.55);display:grid;place-items:center;padding:16px}
+.spw-overlay[hidden]{display:none}
+.spw-card{background:#fff;border-radius:18px;padding:26px;width:100%;max-width:420px;box-shadow:var(--shadow-lg)}
+.spw-card h3{font-size:1.1rem;font-weight:800;margin-bottom:6px;color:var(--ink)}
+.spw-sub{font-size:.9rem;color:var(--muted);margin-bottom:14px}
+.spw-msg{font-size:.85rem;min-height:1.2em;margin:4px 0 10px;color:#b91c1c}
+.spw-msg.ok{color:var(--teal-700)}
+/* ── Actions de la liste générale du personnel ── */
+.id-actions{display:flex;gap:6px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -1714,6 +1725,16 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
 </main>
 
 <!-- ══════════ FOOTER ══════════ -->
+<div class="spw-overlay" id="staffPwdModal" hidden role="dialog" aria-modal="true" aria-labelledby="spwTitle">
+  <div class="spw-card">
+    <h3 id="spwTitle">Nouveau mot de passe</h3>
+    <p class="spw-sub" id="spwName"></p>
+    <div class="f-field"><label for="spwPwd">Nouveau mot de passe *</label><input id="spwPwd" type="text" autocomplete="off" maxlength="32" placeholder="6 caractères min., lettres et chiffres" /></div>
+    <div class="f-field"><label for="spwPwd2">Confirmer le mot de passe *</label><input id="spwPwd2" type="text" autocomplete="off" maxlength="32" /></div>
+    <p class="spw-msg" id="spwMsg"></p>
+    <div class="pa-row"><button class="btn primary" id="spwSave" type="button">Enregistrer le mot de passe</button><button class="btn outline" id="spwCancel" type="button">Annuler</button></div>
+  </div>
+</div>
 <footer>
   <div class="wrap">
     <div class="f-grid">
@@ -1732,7 +1753,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
         <p class="about" id="footerAbout"></p>
       </div>
       <div><h5>La clinique</h5><ul id="footerCol1"></ul></div>
-      <div><h5>Patientes &amp; patients</h5><ul id="footerCol2"></ul></div>
+      <div id="footerPatientes"><h5>Patientes &amp; patients</h5><ul id="footerCol2"></ul></div>
       <div><h5>Professionnels</h5><ul id="footerCol3"></ul></div>
     </div>
     <div class="f-bottom">
@@ -2537,7 +2558,7 @@ const DEFAULT_DATA = {
     ],
     col3: [
       { t: 'Réunion de service', h: '#visio' }, { t: 'Téléexpertise', h: '#visio' },
-      { t: 'Rejoindre l\'équipe', h: '#personnel' }, { t: 'Contact presse', h: '#contact' }
+      { t: 'Rejoindre l\'équipe', h: '#footerPatientes' }, { t: 'Contact presse', h: '#contact' }
     ],
     legal: [
       { t: 'Mentions légales', h: '#' }, { t: 'Politique de confidentialité', h: '#' }, { t: 'Accessibilité', h: '#' }
@@ -4703,7 +4724,8 @@ function randomPassword(){
   return chars.join('');
 }
 async function loadStaffList(){
-  const token = getSyncToken(true); if (!token) return;
+  const token = getSyncToken(true);
+  if (!token){ $('staffCodesList').innerHTML = '<small>Connexion administrateur requise pour afficher la liste.</small>'; return; }
   const box = $('staffCodesList'); box.innerHTML = '<small>Chargement…</small>';
   let res = null;
   try { res = await fetch(`${CLOUD_CONFIG.BASE_URL}/staff-codes`, { headers: { 'Authorization': 'Bearer ' + token } }); } catch(e){}
@@ -4715,19 +4737,46 @@ async function loadStaffList(){
     const row = document.createElement('div'); row.className = 'admin-item';
     const label = document.createElement('span');
     label.textContent = (m.hasCode ? '✅ Inscrit — ' : '❌ Pas encore inscrit — ') + (m.name || '—') + ' (' + m.matricule + ')';
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn outline small'; btn.textContent = '🔑 Nouveau mot de passe';
-    const out = document.createElement('div'); out.className = 'sp-msg';
-    btn.addEventListener('click', async () => {
-      if (!confirm('Générer un nouveau mot de passe pour ' + (m.name || m.matricule) + ' ?')) return;
-      const pwd = randomPassword();
-      const r = await fetch(`${CLOUD_CONFIG.BASE_URL}/staff-code`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ matricule: m.matricule, code: pwd }) }).catch(() => null);
-      if (r && r.ok){ out.innerHTML = 'Nouveau mot de passe provisoire : <b>' + escapeHtml(pwd) + '</b>. Remettez-le à la personne ; elle se connecte ensuite avec son matricule.'; toast('Nouveau mot de passe défini ✅'); }
-      else toast('Impossible de définir le mot de passe.');
-    });
-    row.append(label, document.createTextNode(' '), btn, out);
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn outline small staff-lock';
+    btn.title = 'Nouveau mot de passe'; btn.setAttribute('aria-label', 'Définir un nouveau mot de passe pour ' + (m.name || m.matricule)); btn.textContent = '🔑';
+    btn.addEventListener('click', () => openStaffPwd(m));
+    const ed = document.createElement('button'); ed.type = 'button'; ed.className = 'btn outline small'; ed.title = 'Modifier la fiche';
+    ed.setAttribute('aria-label', 'Modifier la fiche de ' + (m.name || m.matricule)); ed.textContent = '✏️ Modifier';
+    ed.addEventListener('click', () => { const f = idFindByMat(m.matricule); if (!f){ toast('Fiche introuvable : ouvrez la fiche d\'identification.'); return; } idEditMember(f.si, f.pi); });
+    row.append(label, document.createTextNode(' '), btn, document.createTextNode(' '), ed);
     box.appendChild(row);
   });
 }
+/* Nouveau mot de passe d'un membre du personnel (administrateur) : l'ancien mot de passe n'est pas demandé. */
+let spwMember = null;
+function openStaffPwd(m){
+  spwMember = m;
+  $('spwName').textContent = (m.name || '—') + ' (' + m.matricule + ')';
+  $('spwPwd').value = ''; $('spwPwd2').value = ''; setSpwMsg('');
+  $('staffPwdModal').hidden = false;
+  setTimeout(() => $('spwPwd').focus(), 50);
+}
+function closeStaffPwd(){ $('staffPwdModal').hidden = true; spwMember = null; }
+function setSpwMsg(t, ok){ const e = $('spwMsg'); e.textContent = t; e.className = 'spw-msg' + (ok ? ' ok' : ''); }
+$('spwCancel').addEventListener('click', closeStaffPwd);
+$('staffPwdModal').addEventListener('click', e => { if (e.target === $('staffPwdModal')) closeStaffPwd(); });
+$('spwSave').addEventListener('click', async () => {
+  if (!spwMember) return;
+  const pwd = $('spwPwd').value.trim(), pwd2 = $('spwPwd2').value.trim();
+  if (!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{6,32}$/.test(pwd)){ setSpwMsg('Le mot de passe doit contenir au moins 6 caractères, avec des lettres et des chiffres (sans espaces ni symboles).'); return; }
+  if (pwd !== pwd2){ setSpwMsg('Les deux mots de passe ne correspondent pas.'); return; }
+  const token = getSyncToken(true);
+  if (!token){ setSpwMsg('Connexion administrateur requise pour enregistrer.'); return; }
+  $('spwSave').disabled = true;
+  let r = null;
+  try {
+    r = await fetch(`${CLOUD_CONFIG.BASE_URL}/staff-code`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ matricule: spwMember.matricule, code: pwd }) });
+  } catch(e){ r = null; }
+  $('spwSave').disabled = false;
+  if (r && r.ok){ toast('Mot de passe défini ✅ à remettre à ' + (spwMember.name || spwMember.matricule)); closeStaffPwd(); loadStaffList(); }
+  else if (r && r.status === 401){ forgetSyncToken(); setSpwMsg('Connexion administrateur expirée. Recommencez.'); }
+  else setSpwMsg('Impossible d\'enregistrer le mot de passe. Vérifiez la connexion.');
+});
 $('staffCodesCheck').addEventListener('click', loadStaffList);
 /* Le mot de passe défini par le membre apparaît automatiquement quand l'administrateur choisit son matricule */
 $('id-group').addEventListener('input', e => { adminDraft.staffGroup = e.target.value.trim(); markUnsaved(true); });
@@ -5863,7 +5912,8 @@ function idLoadForm(){
   $('id-svc').disabled = !isNew;
   $('id-nom').value = p.name || ''; $('id-cat').value = catOf(p.role); $('id-fonction').value = fonctionOf(p.role); $('id-desc').value = p.desc || '';
   Object.keys(ID_KEYS).forEach(k => { $('id-' + k).value = p[ID_KEYS[k]] || (k === 'statut' ? 'En poste' : ''); });
-  if (isNew) $('id-matricule').value = 'AGT-' + String(idRows().length + 1).padStart(3, '0');
+  if (isNew) $('id-matricule').value = matNouveau();
+  else if (!String($('id-matricule').value || '').trim()) $('id-matricule').value = 'HRH-';
   idPhoto = isNew ? '' : (p.photo || '');
   createPhotoUploader($('idPhotoUploader'), idPhoto, (url) => { idPhoto = url; });
   if (isNew) $('idStatus').textContent = 'Nouveau membre : renseignez la fiche, choisissez le service, puis cliquez sur « Ajouter ce membre ».';
@@ -5873,6 +5923,11 @@ function idLoadForm(){
 function idSave(){
   const sel = $('id-select').value, name = $('id-nom').value.trim(), svcs = idSvcs();
   if (name.length < 2){ toast('Indiquez le nom et prénoms.'); return; }
+  const matSaisi = $('id-matricule').value.trim().toUpperCase();
+  if (!MAT_RE.test(matSaisi)){ toast('Matricule : format HRH-001A (HRH-, 3 chiffres, puis une lettre majuscule).'); return; }
+  const selCourant = $('id-select').value;
+  const doublon = idRows().find(x => String(idSvcs()[x.si].staff[x.pi].matricule || '').trim().toUpperCase() === matSaisi && (selCourant === 'new' || x.si + '|' + x.pi !== selCourant));
+  if (doublon){ toast('Ce matricule est déjà attribué à un autre membre.'); return; }
   let si, pi, p;
   if (sel === 'new'){
     si = Number($('id-svc').value);
@@ -5886,6 +5941,7 @@ function idSave(){
   }
   p.name = name; p.role = roleFrom($('id-cat').value, $('id-fonction').value.trim()); p.desc = $('id-desc').value.trim(); p.photo = idPhoto;
   Object.keys(ID_KEYS).forEach(k => { p[ID_KEYS[k]] = $('id-' + k).value.trim(); });
+  p.matricule = matSaisi;
   idSelKey = si + '|' + pi;
   markUnsaved(true); renderIdentite();
   toast('Fiche enregistrée. Cliquez sur « Enregistrer & Synchroniser » pour publier.');
@@ -5912,7 +5968,7 @@ function idRenderTables(){
   const stOk = r => sf === 'all' || (sf === 'todo' ? r.manque.length > 0 : r.manque.length === 0);
   idShownAll = all.filter(r => hit(r) && stOk(r));
   const sub = all.filter(r => (filt === 'all' || r.si === Number(filt)) && stOk(r));
-  $('idTableAll').innerHTML = idTableHtml(idShownAll);
+  $('idTableAll').innerHTML = idTableHtml(idShownAll, true);
   $('idTableSvc').innerHTML = idTableHtml(sub);
   idUpdateBanner(all);
   idRenderStats();
@@ -5956,15 +6012,51 @@ function idRenderStats(){
   const body = svcs.map((svc, si) => line(svc.name || ('Service ' + (si + 1)), rows.filter(r => r.si === si))).join('') + line('Total', rows, true);
   $('idRecap').innerHTML = '<thead><tr><th>Service</th><th>Femmes</th><th>Hommes</th><th>Non renseigné</th><th>Total</th><th>% femmes</th></tr></thead><tbody>' + body + '</tbody>';
 }
-function idTableHtml(rows){
-  const head = '<thead><tr><th>Matricule</th><th>Nom et prénoms</th><th>Sexe</th><th>Fonction</th><th>Service</th><th>Qualification</th><th>N° ordre</th><th>Téléphone</th><th>Statut</th><th>Fiche</th></tr></thead>';
-  if (!rows.length) return head + '<tbody><tr><td colspan="10">Aucun membre.</td></tr></tbody>';
+function idTableHtml(rows, withPwd){
+  const extra = withPwd ? '<th>Actions</th>' : '';
+  const cols = withPwd ? 11 : 10;
+  const head = '<thead><tr><th>Matricule</th><th>Nom et prénoms</th><th>Sexe</th><th>Fonction</th><th>Service</th><th>Qualification</th><th>N° ordre</th><th>Téléphone</th><th>Statut</th><th>Fiche</th>' + extra + '</tr></thead>';
+  if (!rows.length) return head + '<tbody><tr><td colspan="' + cols + '">Aucun membre.</td></tr></tbody>';
   return head + '<tbody>' + rows.map(r => {
     const tag = r.manque.length
       ? `<span class="id-tag todo" title="${escapeHtml('Manque : ' + r.manque.join(', '))}">À mettre à jour</span>`
       : '<span class="id-tag ok">Complète</span>';
-    return `<tr><td>${escapeHtml(r.mat)}</td><td>${escapeHtml(r.nom)}</td><td>${escapeHtml(r.sexe)}</td><td>${escapeHtml(r.fonction)}</td><td>${escapeHtml(r.service)}</td><td>${escapeHtml(r.diplome)}</td><td>${escapeHtml(r.ordre)}</td><td>${escapeHtml(r.tel)}</td><td>${escapeHtml(r.statut)}</td><td>${tag}</td></tr>`;
+    const matReel = r.p && String(r.p.matricule || '').trim();
+    const actions = !withPwd ? '' : '<td><div class="id-actions">' +
+      (matReel ? `<button type="button" class="btn outline small idPwdBtn" data-mat="${escapeHtml(matReel)}" data-nom="${escapeHtml(r.nom)}">🔑 Nouveau mot de passe</button>` : '') +
+      `<button type="button" class="btn outline small idEditBtn" data-si="${r.si}" data-pi="${r.pi}" title="Modifier la fiche">✏️ Modifier</button>` +
+      '</div></td>';
+    return `<tr><td>${escapeHtml(r.mat)}</td><td>${escapeHtml(r.nom)}</td><td>${escapeHtml(r.sexe)}</td><td>${escapeHtml(r.fonction)}</td><td>${escapeHtml(r.service)}</td><td>${escapeHtml(r.diplome)}</td><td>${escapeHtml(r.ordre)}</td><td>${escapeHtml(r.tel)}</td><td>${escapeHtml(r.statut)}</td><td>${tag}</td>${actions}</tr>`;
   }).join('') + '</tbody>';
+}
+/* ── Matricule HRH-001A : HRH- + 3 chiffres + 1 lettre majuscule ── */
+const MAT_RE = /^HRH-\d{3}[A-Z]$/;
+function matMask(raw){
+  const s = String(raw || '').toUpperCase().replace(/^HRH-?/, '');
+  let d = '', l = '';
+  for (const ch of s){
+    if (d.length < 3 && /[0-9]/.test(ch)) d += ch;
+    else if (d.length === 3 && !l && /[A-Z]/.test(ch)) l = ch;
+  }
+  return 'HRH-' + d + l;
+}
+function matNouveau(){
+  const used = new Set(idRows().map(x => String(idSvcs()[x.si].staff[x.pi].matricule || '').trim().toUpperCase()));
+  let n = 1; while (used.has('HRH-' + String(n).padStart(3, '0') + 'A')) n++;
+  return 'HRH-' + String(n).padStart(3, '0') + 'A';
+}
+/* Retrouve la fiche d'un membre à partir de son matricule */
+function idFindByMat(mat){
+  const k = String(mat || '').trim().toUpperCase();
+  return idRows().find(x => String(idSvcs()[x.si].staff[x.pi].matricule || '').trim().toUpperCase() === k) || null;
+}
+/* Ouvre la fiche d'identification sur ce membre, pour modification */
+function idEditMember(si, pi){
+  if (!adminDraft || !idSvcs()[si] || !(idSvcs()[si].staff || [])[pi]){ toast('Fiche introuvable.'); return; }
+  idSelKey = si + '|' + pi;
+  const tab = document.querySelector('.admin-tab[data-tab="identite"]'); if (tab) tab.click();
+  renderIdentite();
+  const panel = $('panel-identite'); if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 /* PDF (jsPDF chargé à la demande) */
@@ -6053,6 +6145,9 @@ async function idPdfFiche(r){
   doc.text('Document confidentiel · édité le ' + new Date().toLocaleDateString('fr-FR'), M, 287);
   doc.save('fiche_' + idSlug(r.nom) + '.pdf');
 }
+$('id-matricule').maxLength = 8;
+$('id-matricule').addEventListener('focus', e => { if (!e.target.value.startsWith('HRH-')) e.target.value = 'HRH-'; });
+$('id-matricule').addEventListener('input', e => { e.target.value = matMask(e.target.value); });
 $('id-select').addEventListener('change', () => { idSelKey = $('id-select').value; idLoadForm(); });
 $('id-filter').addEventListener('change', idRenderTables);
 $('idNew').addEventListener('click', () => { idSelKey = 'new'; renderIdentite(); });
@@ -6077,6 +6172,7 @@ $('idPdfSvc').addEventListener('click', async () => {
 });
 $('adminTabs').addEventListener('click', (e) => { const t = e.target.closest('.admin-tab'); if (t && t.dataset.tab === 'identite') renderIdentite(); });
 $('id-search').addEventListener('input', idBuildSelect);
+$('idTableAll').addEventListener('click', e => { const b = e.target.closest('.idPwdBtn'); if (b) openStaffPwd({ matricule: b.dataset.mat, name: b.dataset.nom }); const ed = e.target.closest('.idEditBtn'); if (ed) idEditMember(Number(ed.dataset.si), Number(ed.dataset.pi)); });
 $('id-search-all').addEventListener('input', idRenderTables);
 $('st-mode').addEventListener('change', idRenderStats);
 $('id-status-filter').addEventListener('change', idRenderTables);
@@ -6250,7 +6346,7 @@ $('id-status-filter').addEventListener('change', idRenderTables);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(caler);
 })();
 
-/* ── Actualités « Santé dans le monde » : cadre défilant de gauche à droite, même hauteur que le cadre « Innovation » (À la Une) ── */
+/* ── Actualités « Santé dans le monde » : cadre défilant de droite à gauche, même hauteur que le cadre « Innovation » (À la Une) ── */
 (function(){
   const frame = document.getElementById('santeFrame');
   const track = document.getElementById('santeTrack');

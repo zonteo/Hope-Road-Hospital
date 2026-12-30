@@ -9,8 +9,15 @@
 //   POST /staff-report  -> body { matricule, code, message } : le membre signale une erreur de sa fiche
 //   GET  /staff-reports -> (administrateur) liste des signalements
 //   POST /staff-report-delete -> (administrateur) body { id } : supprime un signalement traité
+//   POST /newsletter-subscribe -> body { name, email, consent: true, website (champ piège, vide) } : inscription à la newsletter
+//   GET  /newsletter-list -> (administrateur) liste des inscrits
+//   POST /newsletter-remove -> (administrateur) body { email } : retire un inscrit
+//   POST /register-patient -> body { name, tel, city, birth, channel } : inscription patiente, envoi d'un code à 4 chiffres
+//   POST /send-otp      -> body { tel, channel } : nouveau code pour une patiente déjà inscrite (réponse identique si inconnue)
+//   POST /verify-otp    -> body { tel, code } : valide le numéro de la patiente
+//   POST /book-appointment -> body { tel, otp, rdv } : prise de rendez-vous après validation du code
 import { getStore } from "@netlify/blobs";
-import { scryptSync, randomBytes, timingSafeEqual, createCipheriv, createDecipheriv, createHash } from "node:crypto";
+import { scryptSync, randomBytes, randomInt, timingSafeEqual, createCipheriv, createDecipheriv, createHash } from "node:crypto";
 
 const STORE_NAME = "hope-road-hospital";
 const KEY = "site-data";
@@ -27,6 +34,18 @@ const PROFILE_REQ_KEY = "profile-requests";
 const APPTS_KEY = "appointments";
 const STATUS_CANCELLED = "Annulé";
 const MAX_REPORTS = 300;
+const NEWSLETTER_KEY = "newsletter";
+const NEWSLETTER_RATE_KEY = "newsletter-rate";
+const MAX_SUBSCRIBERS = 5000;
+const RATE_MAX = 5;                       // inscriptions par adresse IP
+const RATE_WINDOW_MS = 60 * 60 * 1000;    // sur une heure
+// Code par message (WhatsApp) : codes à 4 chiffres, valables 5 minutes
+const OTP_KEY = "otp-codes";
+const OTP_TTL_MS = 5 * 60 * 1000;
+const OTP_RESEND_MS = 60 * 1000;
+const OTP_MAX_SENDS_HOUR = 5;
+const OTP_MAX_ATTEMPTS = 5;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Champs renvoyés à l'interface du membre (fiche en lecture seule)
 // Champs qu'un membre peut proposer de corriger (validés ensuite par l'administrateur)
 const STAFF_EDITABLE = ["tel", "email", "diplome", "ordre", "naissance", "lieu", "desc"];
@@ -199,6 +218,96 @@ function visibleFields(p) {
   const out = {};
   STAFF_VISIBLE.forEach((k) => { out[k] = p[k] ?? ""; });
   return out;
+}
+
+// ── Code par message : numéros, envoi et vérification ──
+// Numéro normalisé (chiffres seulement, indicatif 225 pour les numéros locaux à 10 chiffres)
+function normPhone(tel) {
+  let d = String(tel || "").replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  else if (d.length === 10) d = "225" + d;
+  return d;
+}
+const validPhone = (wa) => wa.length >= 11 && wa.length <= 15;
+// Même identifiant que dans la page : HC- suivi du numéro (sans l'indicatif 225 pour les numéros locaux)
+function patientCodeFor(wa) {
+  return "HC-" + (wa.startsWith("225") && wa.length === 13 ? wa.slice(3) : wa);
+}
+// Envoi du code par WhatsApp (API Meta Cloud). Variables Netlify requises :
+// WHATSAPP_TOKEN, WHATSAPP_PHONE_ID, WHATSAPP_OTP_TEMPLATE (modèle approuvé avec un paramètre {{1}} pour le code), WHATSAPP_OTP_LANG (fr par défaut)
+async function deliverOtp(wa, code, channel) {
+  if (channel === "sms") return { ok: false, status: 503, error: "sms_unavailable", message: "L'envoi par SMS n'est pas encore disponible. Choisissez WhatsApp." };
+  const token = process.env.WHATSAPP_TOKEN, phoneId = process.env.WHATSAPP_PHONE_ID;
+  const template = process.env.WHATSAPP_OTP_TEMPLATE || "code_verification";
+  const lang = process.env.WHATSAPP_OTP_LANG || "fr";
+  if (!token || !phoneId) return { ok: false, status: 503, error: "otp_not_configured", message: "L'envoi du code par message n'est pas encore configuré." };
+  try {
+    const res = await fetch(`https://graph.facebook.com/v21.0/${phoneId}/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        to: wa,
+        type: "template",
+        template: { name: template, language: { code: lang }, components: [{ type: "body", parameters: [{ type: "text", text: code }] }] },
+      }),
+    });
+    if (!res.ok) { console.error("whatsapp send failed, status", res.status); return { ok: false, status: 502, error: "provider_error", message: "Envoi du code impossible pour le moment. Réessayez." }; }
+    return { ok: true };
+  } catch (err) {
+    console.error("whatsapp network error");
+    return { ok: false, status: 502, error: "provider_error", message: "Envoi du code impossible pour le moment. Réessayez." };
+  }
+}
+// Génère un code, l'envoie et ne garde que son empreinte. Limites : 1 minute entre deux envois, 5 par heure.
+async function sendOtp(store, wa, channel, purpose) {
+  const all = (await store.get(OTP_KEY, { type: "json" })) || {};
+  const now = Date.now();
+  const rec = all[wa] || {};
+  if (!rec.hourSince || now - rec.hourSince > RATE_WINDOW_MS) { rec.hourSince = now; rec.sentCount = 0; }
+  if (rec.lastSentAt && now - rec.lastSentAt < OTP_RESEND_MS) return { ok: false, status: 429, error: "too_soon", message: "Patientez une minute avant de demander un nouveau code." };
+  if ((rec.sentCount || 0) >= OTP_MAX_SENDS_HOUR) return { ok: false, status: 429, error: "too_many", message: "Trop de demandes de code. Réessayez plus tard." };
+  const code = String(randomInt(1000, 10000));
+  const sent = await deliverOtp(wa, code, channel);
+  if (!sent.ok) return sent;
+  const h = makeHash(code);
+  all[wa] = { ...rec, salt: h.salt, hash: h.hash, purpose, channel: channel === "sms" ? "sms" : "whatsapp", expiresAt: now + OTP_TTL_MS, attempts: 0, lastSentAt: now, sentCount: (rec.sentCount || 0) + 1 };
+  await store.setJSON(OTP_KEY, all);
+  return { ok: true };
+}
+// Vérifie le code et le consomme (un code ne sert qu'une fois). 5 essais maximum.
+async function consumeOtp(store, wa, code) {
+  const all = (await store.get(OTP_KEY, { type: "json" })) || {};
+  const rec = all[wa];
+  if (!rec || !rec.hash || !rec.expiresAt || rec.expiresAt < Date.now()) return { ok: false, status: 401, error: "bad_code", message: "Code incorrect ou expiré. Demandez un nouveau code." };
+  if ((rec.attempts || 0) >= OTP_MAX_ATTEMPTS) return { ok: false, status: 423, error: "locked", message: "Trop d'essais. Demandez un nouveau code." };
+  if (!/^\d{4}$/.test(String(code || "")) || !checkHash(String(code), rec)) {
+    rec.attempts = (rec.attempts || 0) + 1;
+    all[wa] = rec;
+    await store.setJSON(OTP_KEY, all);
+    return { ok: false, status: 401, error: "bad_code", message: "Code incorrect ou expiré.", remaining: Math.max(0, OTP_MAX_ATTEMPTS - rec.attempts) };
+  }
+  delete all[wa];
+  await store.setJSON(OTP_KEY, all);
+  return { ok: true };
+}
+
+// Adresse IP du visiteur (fournie par Netlify), pour limiter les inscriptions répétées
+function clientIp(req) {
+  const fwd = (req.headers.get("x-forwarded-for") || "").split(",")[0];
+  return (req.headers.get("x-nf-client-connection-ip") || fwd || "inconnue").trim();
+}
+// Renvoie true si cette adresse a dépassé RATE_MAX inscriptions pendant la dernière heure
+async function rateLimited(store, ip) {
+  const key = createHash("sha256").update(ip).digest("hex").slice(0, 24);
+  const now = Date.now();
+  const rates = (await store.get(NEWSLETTER_RATE_KEY, { type: "json" })) || {};
+  for (const k of Object.keys(rates)) if (rates[k].since <= now - RATE_WINDOW_MS) delete rates[k];
+  const entry = rates[key] || { count: 0, since: now };
+  entry.count += 1;
+  rates[key] = entry;
+  await store.setJSON(NEWSLETTER_RATE_KEY, rates);
+  return entry.count > RATE_MAX;
 }
 
 export default async (req) => {
@@ -561,6 +670,132 @@ export default async (req) => {
       }
       await store.setJSON(APPTS_KEY, appts);
       return json({ ok: true, appointment: publicAppt(a) });
+    }
+
+    // ── Code par message : inscription patiente ──
+    if (path.endsWith("/register-patient")) {
+      if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      const r = await readBody(req);
+      if (r.tooBig) return json({ error: "payload_too_large" }, 413);
+      if (r.invalid) return json({ error: "invalid_json" }, 400);
+      const b = r.body;
+      const wa = normPhone(b.tel);
+      if (!validPhone(wa)) return json({ error: "invalid_phone", message: "Indiquez un numéro WhatsApp valide, avec l'indicatif." }, 400);
+      if (typeof b.name !== "string" || b.name.trim().length < 3 || b.name.length > 80) return json({ error: "invalid_name", message: "Indiquez votre nom et prénoms." }, 400);
+      const code = patientCodeFor(wa);
+      const all = (await store.get(PATIENTS_KEY, { type: "json" })) || {};
+      const existing = all[code];
+      if (existing && existing.verified) return json({ ok: true, alreadyRegistered: true, code });
+      const sent = await sendOtp(store, wa, b.channel, "register");
+      if (!sent.ok) return json({ error: sent.error, message: sent.message }, sent.status);
+      if (!existing) {
+        all[code] = { code, name: b.name.trim(), tel: wa, city: String(b.city || "").slice(0, 80), birth: String(b.birth || "").slice(0, 10), photo: "", createdAt: new Date().toISOString(), verified: false };
+        await store.setJSON(PATIENTS_KEY, all);
+      }
+      return json({ ok: true, code });
+    }
+    // ── Nouveau code pour une patiente déjà inscrite ──
+    if (path.endsWith("/send-otp")) {
+      if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      const r = await readBody(req);
+      if (r.tooBig) return json({ error: "payload_too_large" }, 413);
+      if (r.invalid) return json({ error: "invalid_json" }, 400);
+      const wa = normPhone(r.body.tel);
+      if (!validPhone(wa)) return json({ error: "invalid_phone", message: "Indiquez un numéro WhatsApp valide, avec l'indicatif." }, 400);
+      const all = (await store.get(PATIENTS_KEY, { type: "json" })) || {};
+      // Numéro inconnu : rien n'est envoyé, et la réponse reste identique (on ne révèle pas qui est inscrit)
+      if (!all[patientCodeFor(wa)]) return json({ ok: true, message: "Si ce numéro est inscrit, un code vient d'être envoyé." });
+      const sent = await sendOtp(store, wa, r.body.channel, "book");
+      if (!sent.ok) return json({ error: sent.error, message: sent.message }, sent.status);
+      return json({ ok: true, message: "Code envoyé par " + (r.body.channel === "sms" ? "SMS" : "WhatsApp") + "." });
+    }
+    // ── Validation du numéro de la patiente ──
+    if (path.endsWith("/verify-otp")) {
+      if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      const r = await readBody(req);
+      if (r.tooBig) return json({ error: "payload_too_large" }, 413);
+      if (r.invalid) return json({ error: "invalid_json" }, 400);
+      const wa = normPhone(r.body.tel);
+      if (!validPhone(wa)) return json({ error: "invalid_phone", message: "Numéro invalide." }, 400);
+      const v = await consumeOtp(store, wa, r.body.code);
+      if (!v.ok) return json({ error: v.error, message: v.message, remaining: v.remaining }, v.status);
+      const all = (await store.get(PATIENTS_KEY, { type: "json" })) || {};
+      const rec = all[patientCodeFor(wa)];
+      if (rec) { rec.verified = true; all[rec.code] = rec; await store.setJSON(PATIENTS_KEY, all); }
+      return json({ ok: true });
+    }
+    // ── Prise de rendez-vous par code à 4 chiffres ──
+    if (path.endsWith("/book-appointment")) {
+      if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      const r = await readBody(req);
+      if (r.tooBig) return json({ error: "payload_too_large" }, 413);
+      if (r.invalid) return json({ error: "invalid_json" }, 400);
+      const b = r.body, rdv = b.rdv || {};
+      const wa = normPhone(b.tel);
+      const all = (await store.get(PATIENTS_KEY, { type: "json" })) || {};
+      const patient = validPhone(wa) ? all[patientCodeFor(wa)] : null;
+      if (!patient) return json({ error: "not_registered", message: "Inscrivez-vous d'abord dans l'Espace patient." }, 404);
+      if (!patient.verified) return json({ error: "not_verified", message: "Vérifiez d'abord votre numéro avec le code reçu." }, 403);
+      if (!dateOk(rdv.date) || rdv.date < todayIso()) return json({ error: "invalid_date", message: "Choisissez une date à venir." }, 400);
+      if (!timeOk(rdv.time)) return json({ error: "invalid_time", message: "Choisissez une heure." }, 400);
+      if (typeof rdv.service !== "string" || rdv.service.length > 80 || typeof rdv.mode !== "string" || rdv.mode.length > 80) return json({ error: "invalid_data", message: "Informations de rendez-vous invalides." }, 400);
+      const appts = (await store.get(APPTS_KEY, { type: "json" })) || [];
+      if (slotTaken(appts, rdv.date, rdv.time, null)) return json({ error: "slot_taken", message: "Ce créneau vient d'être pris. Choisissez-en un autre." }, 409);
+      const site = await store.get(KEY, { type: "json" });
+      const doc = principalMember(site);
+      if (!doc) return json({ error: "no_principal", message: "Aucun médecin n'est configuré pour recevoir les rendez-vous." }, 409);
+      // Le code n'est consommé qu'à la fin, quand tout est valide
+      const v = await consumeOtp(store, wa, b.otp);
+      if (!v.ok) return json({ error: v.error, message: v.message, remaining: v.remaining }, v.status);
+      const appt = {
+        id: randomBytes(6).toString("hex"), ref: "RDV-" + randomBytes(3).toString("hex").toUpperCase(),
+        code: patient.code, name: String(rdv.name || patient.name).slice(0, 80), tel: wa,
+        service: rdv.service, mode: rdv.mode, date: rdv.date, time: rdv.time,
+        note: String(rdv.note || "").slice(0, 500), status: "En attente",
+        doctor: normMat(doc.matricule), doctorName: doc.name, created: new Date().toISOString(),
+      };
+      appts.push(appt);
+      await store.setJSON(APPTS_KEY, appts);
+      return json({ ok: true, rdv: publicAppt(appt) });
+    }
+
+    // ── Newsletter : inscription volontaire ──
+    if (path.endsWith("/newsletter-subscribe")) {
+      if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      const r = await readBody(req);
+      if (r.tooBig) return json({ error: "payload_too_large" }, 413);
+      if (r.invalid) return json({ error: "invalid_json" }, 400);
+      const b = r.body;
+      // Champ piège : un robot le remplit. On répond « ok » sans rien enregistrer.
+      if (b.website) return json({ ok: true });
+      if (b.consent !== true) return json({ error: "consent_required", message: "Le consentement est nécessaire pour vous abonner." }, 400);
+      const email = String(b.email || "").trim().toLowerCase();
+      if (email.length > 120 || !EMAIL_RE.test(email)) return json({ error: "invalid_email", message: "Adresse e-mail invalide." }, 400);
+      const name = String(b.name || "").trim().slice(0, 60);
+      if (await rateLimited(store, clientIp(req))) return json({ error: "too_many_requests", message: "Trop de tentatives. Réessayez plus tard." }, 429);
+      const list = (await store.get(NEWSLETTER_KEY, { type: "json" })) || [];
+      // Adresse déjà inscrite : on répond « ok » sans révéler qu'elle figure dans la liste
+      if (!list.some((x) => x.email === email)) {
+        if (list.length >= MAX_SUBSCRIBERS) return json({ error: "list_full" }, 503);
+        list.push({ email, name, source: String(b.source || "site").slice(0, 40), consentAt: new Date().toISOString() });
+        await store.setJSON(NEWSLETTER_KEY, list);
+      }
+      return json({ ok: true });
+    }
+    if (path.endsWith("/newsletter-list")) {
+      if (req.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+      if (!(await isValidPassword(store, bearer(req)))) return json({ error: "unauthorized" }, 401);
+      return json({ subscribers: (await store.get(NEWSLETTER_KEY, { type: "json" })) || [] });
+    }
+    if (path.endsWith("/newsletter-remove")) {
+      if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      if (!(await isValidPassword(store, bearer(req)))) return json({ error: "unauthorized" }, 401);
+      const r = await readBody(req);
+      if (r.invalid || r.tooBig) return json({ error: "invalid_json" }, 400);
+      const email = String(r.body.email || "").trim().toLowerCase();
+      const list = ((await store.get(NEWSLETTER_KEY, { type: "json" })) || []).filter((x) => x.email !== email);
+      await store.setJSON(NEWSLETTER_KEY, list);
+      return json({ ok: true });
     }
 
     // ── Contenu du site ──
